@@ -25,9 +25,9 @@ export function AmbientBackground({ stage }: AmbientBackgroundProps) {
         initial={false}
         animate={{
           backgroundColor: isCandleDark
-            ? "#16131A"
+            ? "#1B1218"
             : isFestive
-              ? "#FDF8F1"
+              ? "#FFF6F8"
               : meshColors.base,
         }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
@@ -100,12 +100,12 @@ export function AmbientBackground({ stage }: AmbientBackgroundProps) {
           className="absolute left-1/2 top-[44%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px]"
           style={{
             background:
-              "radial-gradient(circle, rgba(246,184,104,0.28) 0%, rgba(212,132,82,0.12) 45%, rgba(22,19,26,0) 75%)",
+              "radial-gradient(circle, rgba(244,172,197,0.26) 0%, rgba(238,154,122,0.13) 45%, rgba(27,18,24,0) 75%)",
           }}
         />
         <div
           className="absolute -top-20 right-[10%] h-[300px] w-[300px] rounded-full blur-[110px]"
-          style={{ backgroundColor: "rgba(162, 120, 148, 0.12)" }}
+          style={{ backgroundColor: "rgba(218, 128, 166, 0.16)" }}
         />
       </motion.div>
 

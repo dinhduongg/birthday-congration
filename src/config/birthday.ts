@@ -17,8 +17,8 @@ export interface GachaPrize {
   description: string;
   /** Nhãn nhỏ ghi chú hiệu lực */
   validity: string;
-  /** Tông màu điểm nhấn cho thẻ quà: 'gold' | 'peach' | 'sage' | 'blush' */
-  accent: "gold" | "peach" | "sage" | "blush";
+  /** Tông màu điểm nhấn cho thẻ quà: 'rose' | 'blush' | 'peach' | 'lilac' */
+  accent: "rose" | "blush" | "peach" | "lilac";
 }
 
 export const birthdayConfig = {
@@ -36,7 +36,7 @@ export const birthdayConfig = {
     name: "Minh Anh",
     nickname: "Người bạn mới thú vị",
     birthDate: "2001-12-09T08:30:00+07:00",
-    passCode: "BD-PASS · NO. 0912",
+    passCode: "THẺ SINH NHẬT · SỐ 0912",
     edition: "PHIÊN BẢN ĐẶC BIỆT",
   },
 
@@ -55,15 +55,15 @@ export const birthdayConfig = {
    */
   greeting: {
     heroEyebrow: "MỘT CHƯƠNG MỚI BẮT ĐẦU",
-    heroPrefix: "Happy Birthday,",
+    heroPrefix: "Chúc mừng sinh nhật,",
     heroSubtitle:
       "Chúc bạn một tuổi mới đủ rực rỡ để nhớ mãi, nhưng cũng đủ nhẹ nhàng để ngày nào cũng thấy bình yên.",
     /** Các nhãn nhỏ chuyển động nhẹ ở thẻ Hero */
     floatingTags: [
       "Tuổi mới rực rỡ",
-      "Ít deadline · Nhiều niềm vui",
+      "Ít bận rộn · Nhiều niềm vui",
       "Cà phê luôn sẵn sàng",
-      "May mắn x2",
+      "May mắn nhân đôi",
     ],
     noteTitle: "Đôi dòng gửi bạn",
     noteBadge: "THƯ TAY SỐ",
@@ -94,11 +94,11 @@ export const birthdayConfig = {
       {
         id: "coffee-ship",
         tag: "QUẺ THƯỢNG THƯỢNG · #01",
-        title: "1 ly cà phê / trà sữa bất kỳ ship tận nơi",
+        title: "1 ly cà phê / trà sữa bất kỳ giao tận nơi",
         description:
-          "Full topping, ít đường hay nhiều đá đều duyệt ngay lập tức — chỉ cần nhắn tên quán bạn thích.",
+          "Đủ món thêm, ít đường hay nhiều đá đều duyệt ngay lập tức — chỉ cần nhắn tên quán bạn thích.",
         validity: "Hiệu lực: Bất cứ ngày nào bạn thèm",
-        accent: "gold",
+        accent: "rose",
       },
       {
         id: "food-date",
@@ -116,12 +116,12 @@ export const birthdayConfig = {
         description:
           "Chỉ cần chọn ngày bạn rảnh, mọi thứ từ vé xem phim đến chỗ uống nước đều đã được sắp xếp gọn gàng.",
         validity: "Hiệu lực: Cuối tuần tùy chọn",
-        accent: "sage",
+        accent: "lilac",
       },
       {
         id: "double-luck",
         tag: "QUẺ ĐẶC BIỆT · #04",
-        title: "Combo may mắn nhân đôi cả năm",
+        title: "Gói may mắn nhân đôi cả năm",
         description:
           "Bao gồm 100% năng lượng tích cực cho cả 365 ngày tới + tặng kèm ngay 1 ly nước bất kỳ bạn thích.",
         validity: "Hiệu lực: Trọn vẹn tuổi mới",
@@ -132,9 +132,9 @@ export const birthdayConfig = {
         tag: "QUẺ NGỌT NGÀO · #05",
         title: "1 phần bánh ngọt & cà phê chiều cuối tuần",
         description:
-          "Một buổi chiều chậm rãi ở quán cà phê có ánh nắng đẹp, chuyện trò thoải mái không nhắc tới deadline.",
+          "Một buổi chiều chậm rãi ở quán cà phê có ánh nắng đẹp, chuyện trò thoải mái gác lại mọi bộn bề.",
         validity: "Hiệu lực: Khi nào bạn muốn xả hơi",
-        accent: "gold",
+        accent: "rose",
       },
     ] as GachaPrize[],
   },
@@ -142,26 +142,26 @@ export const birthdayConfig = {
   /**
    * 5. MÀU CHỦ ĐẠO & BẢNG MÀU PHÁO GIẤY
    * --------------------------------------------------------------------------
-   * Tinh chỉnh tông màu tổng thể (mặc định: Champagne Gold & Soft Peach Editorial)
+   * Tông Hồng Phấn Editorial (Soft Rose Quartz & Blush Silk) tinh tế, hiện đại
    */
   theme: {
-    /** Màu điểm nhấn chính (vàng champagne / hổ phách trầm) */
-    accentHex: "#C58F56",
+    /** Màu điểm nhấn chính (hồng thạch anh dịu mắt) */
+    accentHex: "#D46A8E",
     /** Màu nền chuyển sắc ở chế độ sáng (Bước 1 & Bước 3) */
     meshColors: {
-      base: "#FAF7F2",
-      orb1: "#F4D5B8", // Đào phấn ấm
-      orb2: "#EAD3A8", // Vàng champagne
-      orb3: "#E7CFCB", // Hồng đất dịu
-      orb4: "#D8E2DC", // Xanh xô thơm nhẹ
+      base: "#FDF7F9", // Trắng sứ ánh hồng siêu nhẹ
+      orb1: "#FAD4E1", // Hồng hoa anh đào phấn
+      orb2: "#F5C6D6", // Hồng lụa (Dusty Rose Silk)
+      orb3: "#F8DFD8", // Đào hồng nhẹ
+      orb4: "#EBD8EC", // Tím lilac dịu tạo chiều sâu
     },
-    /** Bảng màu pháo giấy pastel & vàng kim tinh tế (tuyệt đối không màu neon) */
+    /** Bảng màu pháo giấy pastel hồng ngọc trai & ánh champagne tinh tế */
     confettiColors: [
-      "#DFB977", // Champagne gold
-      "#F0BFA4", // Soft peach
-      "#FBF3E4", // Warm ivory
-      "#E3B1B1", // Muted rose clay
-      "#C5D6CC", // Soft sage
+      "#E88DAE", // Soft rose pink
+      "#F6B8CE", // Petal blush
+      "#FDE8EF", // Rose pearl ivory
+      "#E5B887", // Subtle champagne gold highlight
+      "#DEC6E8", // Soft lavender mist
     ],
   },
 
@@ -170,7 +170,7 @@ export const birthdayConfig = {
    */
   copy: {
     step1: {
-      cardLabel: "BIRTHDAY PASS",
+      cardLabel: "THIỆP SINH NHẬT",
       sealStatus: "ĐANG NIÊM PHONG",
       headline: "Có một tấm thiệp nhỏ dành riêng cho bạn",
       subline: "Mở nhẹ nhàng thôi, bên trong không có gì bất ngờ quá đâu.",
@@ -181,11 +181,16 @@ export const birthdayConfig = {
     step2: {
       eyebrow: "ƯỚC MỘT ĐIỀU NHỎ NHÉ",
       headline: "Thổi tắt ngọn nến nào",
-      subline: "Chạm hoặc vuốt nhẹ qua ngọn lửa — hoặc bật micro để thổi thật.",
-      micButtonEnable: "Bật micro để thổi thật",
+      subline: "Chạm hoặc vuốt nhẹ qua ngọn lửa — hoặc bật thu âm để thổi thật.",
+      micButtonEnable: "Bật thu âm để thổi thật",
       micButtonListening: "Đang lắng nghe... hãy thổi nhẹ vào điện thoại",
-      micUnsupported: "Không bật được micro — bạn chạm hoặc vuốt vào nến nhé!",
-      tapHint: "Chạm hoặc vuốt ngang ngọn lửa",
+      micNeedsHttps:
+        "Trình duyệt điện thoại cần đường dẫn bảo mật để bật thu âm — bạn chạm hoặc vuốt vào nến để thổi ngay nhé!",
+      micDenied:
+        "Chưa được cấp quyền thu âm — bạn cứ chạm hoặc vuốt nhẹ qua ngọn nến nhé!",
+      micUnsupported:
+        "Trình duyệt này chưa hỗ trợ thu âm — bạn chạm hoặc vuốt vào nến nhé!",
+      tapHint: "Chạm hoặc vuốt để thổi nến",
       wishSentTitle: "Điều ước đã được gửi đi",
       wishSentSub: "Đang mở món quà dành cho bạn...",
     },

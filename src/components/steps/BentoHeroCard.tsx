@@ -23,35 +23,45 @@ export function BentoHeroCard() {
       }}
       className="glass-card relative overflow-hidden rounded-[28px] p-6 sm:p-8 md:col-span-7 flex flex-col justify-between"
     >
-      {/* Quầng sáng champagne mềm phía góc trên phải */}
+      {/* Quầng sáng hồng phấn mềm & ánh lụa góc trên phải tạo độ sâu khi chụp Story */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full blur-[64px]"
-        style={{ backgroundColor: "rgba(229, 189, 132, 0.34)" }}
+        className="pointer-events-none absolute -top-16 -right-16 h-60 w-60 rounded-full blur-[66px]"
+        style={{ backgroundColor: "rgba(242, 166, 194, 0.42)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full blur-[64px]"
+        style={{ backgroundColor: "rgba(235, 210, 236, 0.38)" }}
+      />
+      {/* Đường viền sáng siêu mảnh kiểu thiệp in cao cấp */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[7px] rounded-[22px] border border-white/60"
       />
 
       <div className="relative">
         {/* Hàng nhãn tạp chí trên cùng */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C58F56]/25 bg-[#FBF4E9]/85 px-3 py-1 font-mono text-[10px] font-medium tracking-[0.18em] text-[#9A6B3A] uppercase">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D46A8E]/25 bg-[#FDF0F5]/90 px-3 py-1 font-mono text-[10px] font-medium tracking-[0.18em] text-[#B44F72] uppercase">
             <Sparkles className="h-3 w-3" />
             {greeting.heroEyebrow}
           </span>
-          <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#8E8177]">
+          <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#99808C]">
             {dateBadge}
           </span>
         </div>
 
         {/* Kiểu chữ nghệ thuật nổi bật */}
         <div className="mt-6 sm:mt-8">
-          <p className="font-serif italic text-[28px] leading-[1.15] text-[#8E6A45] sm:text-[34px]">
+          <p className="font-serif italic text-[28px] leading-[1.15] text-[#B8597B] sm:text-[34px]">
             {greeting.heroPrefix}
           </p>
-          <h1 className="mt-1 font-serif text-[44px] leading-[1.06] font-semibold tracking-[-0.02em] text-[#211D1A] sm:text-[56px]">
+          <h1 className="mt-1 font-serif text-[44px] leading-[1.06] font-semibold tracking-[-0.02em] text-[#2B1D24] sm:text-[56px]">
             {recipient.name}
-            <span className="text-[#C58F56]">.</span>
+            <span className="text-[#D46A8E]">.</span>
           </h1>
-          <p className="mt-4 max-w-[460px] text-[14.5px] leading-[1.7] text-[#5E544D] sm:text-[15px]">
+          <p className="mt-4 max-w-[460px] text-[14.5px] leading-[1.7] text-[#66525C] sm:text-[15px]">
             {greeting.heroSubtitle}
           </p>
         </div>
@@ -69,11 +79,11 @@ export function BentoHeroCard() {
               ease: "easeInOut",
               delay: index * 0.25,
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/90 bg-white/75 px-3.5 py-1.5 text-[12px] font-medium text-[#463E38] shadow-[0_4px_14px_-6px_rgba(68,46,24,0.14)]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/95 bg-white/78 px-3.5 py-1.5 text-[12px] font-medium text-[#4D3B44] shadow-[0_4px_14px_-6px_rgba(138,62,92,0.16)]"
           >
             <span
               aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-[#C9955B]"
+              className="h-1.5 w-1.5 rounded-full bg-[#DF7B9E]"
             />
             {tag}
           </motion.span>

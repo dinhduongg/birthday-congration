@@ -30,10 +30,10 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: `Happy Birthday, ${birthdayConfig.recipient.name} ✨`,
+  title: `Chúc Mừng Sinh Nhật, ${birthdayConfig.recipient.name} ✨`,
   description: `Một tấm thiệp sinh nhật nhỏ dành riêng cho ${birthdayConfig.recipient.name}.`,
   openGraph: {
-    title: `Happy Birthday, ${birthdayConfig.recipient.name}`,
+    title: `Chúc Mừng Sinh Nhật, ${birthdayConfig.recipient.name}`,
     description: "Chạm & giữ để mở tấm thiệp sinh nhật đặc biệt hôm nay.",
     type: "website",
     locale: "vi_VN",
@@ -45,7 +45,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#FAF7F2",
+  themeColor: "#FDF7F9",
 };
 
 export default function RootLayout({
@@ -58,7 +58,7 @@ export default function RootLayout({
       lang="vi"
       className={`${beVietnamPro.variable} ${playfairDisplay.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="font-sans antialiased text-[#231F1D] bg-[#FAF7F2] selection:bg-[#EBD2B4]/60 selection:text-[#231F1D] overflow-x-hidden">
+      <body className="font-sans antialiased text-[#2B1D24] bg-[#FDF7F9] selection:bg-[#F7CFE0]/70 selection:text-[#2B1D24] overflow-x-hidden">
         {children}
       </body>
     </html>

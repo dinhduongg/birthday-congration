@@ -240,7 +240,16 @@ export class LofiMusicBox {
     if (!ctx || !this.masterGain) return false;
 
     if (ctx.state === "suspended") {
-      await ctx.resume();
+      try {
+        await ctx.resume();
+      } catch {
+        return false;
+      }
+    }
+
+    // Trình duyệt di động có thể vẫn giữ trạng thái suspended nếu chưa có chạm tay
+    if (ctx.state !== "running") {
+      return false;
     }
 
     if (this.isPlaying) return true;

@@ -31,8 +31,8 @@ export function BentoRevealStep({ onReplay }: BentoRevealStepProps) {
         className="mb-5 flex items-center justify-between gap-3 px-1"
       >
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#C58F56]" />
-          <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#7D7066] uppercase">
+          <span className="h-2 w-2 rounded-full bg-[#D46A8E]" />
+          <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#856E79] uppercase">
             {recipient.passCode}
           </span>
         </div>
@@ -40,7 +40,7 @@ export function BentoRevealStep({ onReplay }: BentoRevealStepProps) {
         <button
           type="button"
           onClick={onReplay}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/55 px-3 py-1.5 text-[12px] font-medium text-[#6B5F56] backdrop-blur-md transition hover:bg-white/85 hover:text-[#231F1D] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/85 bg-white/60 px-3 py-1.5 text-[12px] font-medium text-[#745E69] backdrop-blur-md transition hover:bg-white/90 hover:text-[#2B1D24] cursor-pointer"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           {copy.step3.replayButton}
@@ -78,7 +78,7 @@ export function BentoRevealStep({ onReplay }: BentoRevealStepProps) {
         transition={{ delay: 0.75, duration: 0.6 }}
         className="mt-10 text-center"
       >
-        <p className="font-mono text-[11px] tracking-[0.08em] text-[#95877D]">
+        <p className="font-mono text-[11px] tracking-[0.08em] text-[#9D8591]">
           {sender.footerNote}
         </p>
       </motion.footer>
