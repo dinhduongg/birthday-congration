@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { Mic, MicOff, Sparkles, Wind } from "lucide-react";
 import { birthdayConfig } from "@/config/birthday";
 import { fireCandleCelebrationConfetti } from "@/lib/confetti";
@@ -14,6 +20,7 @@ interface CandleBlowStepProps {
 type MicStatus =
   | "idle"
   | "requesting"
+  | "calibrating"
   | "listening"
   | "needs-https"
   | "denied"
@@ -24,10 +31,8 @@ export function CandleBlowStep({
   onComplete,
 }: CandleBlowStepProps) {
   const [isBlownOut, setIsBlownOut] = useState(false);
+  const [blowDirection, setBlowDirection] = useState<1 | -1>(1);
   const [micState, setMicState] = useState<MicStatus>("idle");
-  const [breathIntensity, setBreathIntensity] = useState(0);
-  const [blowCharge, setBlowCharge] = useState(0);
-  const [swipeTilt, setSwipeTilt] = useState(0);
 
   const blownRef = useRef(false);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -35,6 +40,38 @@ export function CandleBlowStep({
   const micStreamRef = useRef<MediaStream | null>(null);
   const micCtxRef = useRef<AudioContext | null>(null);
   const micRafRef = useRef<number | null>(null);
+
+  // MotionValues chạy trực tiếp trên GPU (không gây re-render React 60-120fps khi thổi/vuốt)
+  const breathMv = useMotionValue(0);
+  const swipeMv = useMotionValue(0);
+  const meterMv = useMotionValue(0.12);
+
+  const smoothBreath = useSpring(breathMv, {
+    stiffness: 135,
+    damping: 18,
+    mass: 0.45,
+  });
+  const smoothSwipe = useSpring(swipeMv, {
+    stiffness: 220,
+    damping: 22,
+    mass: 0.4,
+  });
+  const smoothMeter = useSpring(meterMv, {
+    stiffness: 170,
+    damping: 24,
+  });
+
+  // Biến đổi mượt của ngọn lửa theo luồng gió & lực vuốt
+  const flameSkewX = useTransform(
+    [smoothSwipe, smoothBreath],
+    ([s, b]: number[]) => s + b * 26
+  );
+  const flameRotate = useTransform(
+    [smoothSwipe, smoothBreath],
+    ([s, b]: number[]) => s * 0.42 + b * 12
+  );
+  const flameScaleX = useTransform(smoothBreath, [0, 1], [1, 0.72]);
+  const flameScaleY = useTransform(smoothBreath, [0, 1], [1, 0.74]);
 
   const stopMicrophone = useCallback(() => {
     if (micRafRef.current !== null) {
@@ -51,29 +88,39 @@ export function CandleBlowStep({
     }
   }, []);
 
-  const extinguishCandle = useCallback(() => {
-    if (blownRef.current) return;
-    blownRef.current = true;
-    stopMicrophone();
-    setIsBlownOut(true);
-    setBreathIntensity(0);
-    setBlowCharge(1);
+  const extinguishCandle = useCallback(
+    (direction: 1 | -1 = 1) => {
+      if (blownRef.current) return;
+      blownRef.current = true;
+      stopMicrophone();
 
-    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-      try {
-        navigator.vibrate([15, 25, 20]);
-      } catch {
-        // Ignore on unsupported browsers
+      setBlowDirection(direction);
+      meterMv.set(1);
+      breathMv.set(0);
+      swipeMv.set(0);
+      setIsBlownOut(true);
+
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+        try {
+          navigator.vibrate([14, 28, 18]);
+        } catch {
+          // Ignore on unsupported browsers
+        }
       }
-    }
 
-    onCandleBlownOut();
-    fireCandleCelebrationConfetti();
+      // Nhịp 1: Ngọn lửa nghiêng & tắt phụt -> Nhịp 2 (180ms): Nền bừng sáng & bung pháo giấy
+      window.setTimeout(() => {
+        onCandleBlownOut();
+        fireCandleCelebrationConfetti();
+      }, 180);
 
-    window.setTimeout(() => {
-      onComplete();
-    }, 1750);
-  }, [onCandleBlownOut, onComplete, stopMicrophone]);
+      // Nhịp 3 (2050ms): Sau khi làn khói & lời chúc gửi điều ước lắng xuống -> mở Bento Grid
+      window.setTimeout(() => {
+        onComplete();
+      }, 2050);
+    },
+    [breathMv, meterMv, onCandleBlownOut, onComplete, stopMicrophone, swipeMv]
+  );
 
   useEffect(() => {
     return () => {
@@ -82,7 +129,12 @@ export function CandleBlowStep({
   }, [stopMicrophone]);
 
   const enableMicrophone = async () => {
-    if (blownRef.current || micState === "listening" || micState === "requesting") {
+    if (
+      blownRef.current ||
+      micState === "listening" ||
+      micState === "calibrating" ||
+      micState === "requesting"
+    ) {
       return;
     }
 
@@ -91,7 +143,6 @@ export function CandleBlowStep({
       return;
     }
 
-    // Trình duyệt mobile chặn hoàn toàn micro nếu mở qua HTTP không bảo mật (VD: http://192.168.x.x:3000)
     if (!window.isSecureContext) {
       setMicState("needs-https");
       return;
@@ -114,8 +165,6 @@ export function CandleBlowStep({
 
     setMicState("requesting");
 
-    // QUAN TRỌNG (iOS Safari / Mobile Chrome):
-    // Khởi tạo & resume AudioContext NGAY TRONG sự kiện chạm tay trước khi await getUserMedia
     let audioCtx: AudioContext | null = null;
     try {
       audioCtx = new AudioCtx();
@@ -140,7 +189,6 @@ export function CandleBlowStep({
           },
         });
       } catch (constraintErr) {
-        // Một số thiết bị di động từ chối cấu hình constraint chi tiết -> fallback về audio: true
         const errName =
           constraintErr instanceof DOMException ? constraintErr.name : "";
         if (
@@ -162,7 +210,6 @@ export function CandleBlowStep({
 
       micStreamRef.current = stream;
 
-      // Đảm bảo AudioContext hoạt động trở lại sau khi hộp thoại xin quyền đóng lại
       if (audioCtx.state === "suspended") {
         await audioCtx.resume();
       }
@@ -170,9 +217,9 @@ export function CandleBlowStep({
       const source = audioCtx.createMediaStreamSource(stream);
       const analyser = audioCtx.createAnalyser();
       analyser.fftSize = 512;
-      analyser.smoothingTimeConstant = 0.55;
+      analyser.smoothingTimeConstant = 0.6;
 
-      // QUAN TRỌNG (iOS WebKit): Nối qua GainNode = 0 tới destination để Safari không tạm dừng AnalyserNode
+      // Giữ kết nối WebKit Safari không bị ngủ AnalyserNode (âm lượng = 0 tránh hú loa)
       const silentSink = audioCtx.createGain();
       silentSink.gain.setValueAtTime(0, audioCtx.currentTime);
 
@@ -183,22 +230,32 @@ export function CandleBlowStep({
       const timeData = new Uint8Array(analyser.fftSize);
       const freqData = new Uint8Array(analyser.frequencyBinCount);
 
-      setMicState("listening");
+      meterMv.set(0.14);
+      setMicState("calibrating");
 
-      let calibrationFrames = 0;
-      let ambientRmsSum = 0;
-      let ambientLowSum = 0;
-      let ambientRms = 0.014;
-      let ambientLow = 18;
+      const startTime = performance.now();
+      let lastTime = startTime;
+      const SETTLE_MS = 280;
+      const CALIBRATE_END_MS = 720;
+
+      let calSamples = 0;
+      let calRmsSum = 0;
+      let calLowSum = 0;
+      let ambientRms = 0.025;
+      let ambientLow = 28;
+      let isCalibrated = false;
       let charge = 0;
 
-      const sampleAudio = () => {
+      const sampleAudio = (now: number) => {
         if (blownRef.current) return;
+
+        const elapsedMs = now - startTime;
+        const dtSec = Math.min(0.08, Math.max(0.004, (now - lastTime) / 1000));
+        lastTime = now;
 
         analyser.getByteTimeDomainData(timeData);
         analyser.getByteFrequencyData(freqData);
 
-        // 1. Tính biên độ RMS
         let sumSquares = 0;
         for (let i = 0; i < timeData.length; i++) {
           const normalized = (timeData[i] - 128) / 128;
@@ -206,7 +263,6 @@ export function CandleBlowStep({
         }
         const rms = Math.sqrt(sumSquares / timeData.length);
 
-        // 2. Tính năng lượng dải tần thấp (~80Hz - 1.5kHz) — đặc trưng của luồng hơi thổi vào mic điện thoại
         const lowBins = Math.min(20, freqData.length);
         let lowSum = 0;
         for (let i = 1; i < lowBins; i++) {
@@ -214,39 +270,67 @@ export function CandleBlowStep({
         }
         const lowAvg = lowSum / Math.max(1, lowBins - 1);
 
-        // Hiệu chỉnh nền tiếng ồn môi trường trong ~200ms đầu tiên
-        if (calibrationFrames < 12) {
-          ambientRmsSum += rms;
-          ambientLowSum += lowAvg;
-          calibrationFrames += 1;
-          if (calibrationFrames === 12) {
-            ambientRms = Math.min(0.045, ambientRmsSum / 12);
-            ambientLow = Math.min(48, ambientLowSum / 12);
-          }
+        if (elapsedMs < SETTLE_MS) {
           micRafRef.current = window.requestAnimationFrame(sampleAudio);
           return;
         }
 
-        const rmsThreshold = Math.max(0.036, ambientRms * 2.0);
-        const lowThreshold = Math.max(36, ambientLow * 1.75);
-
-        const rmsRatio = Math.max(0, (rms - ambientRms) / (rmsThreshold * 1.4));
-        const lowRatio = Math.max(0, (lowAvg - ambientLow) / (lowThreshold * 1.2));
-        const combinedLevel = Math.min(1, Math.max(rmsRatio, lowRatio * 0.92));
-
-        setBreathIntensity(combinedLevel);
-
-        const isBlowing = rms > rmsThreshold || lowAvg > lowThreshold;
-        if (isBlowing) {
-          // Tích lũy mượt (~0.32s thổi nhẹ ổn định là tắt nến)
-          charge = Math.min(1, charge + 0.055 + combinedLevel * 0.05);
-        } else {
-          charge = Math.max(0, charge - 0.032);
+        if (elapsedMs < CALIBRATE_END_MS) {
+          calSamples += 1;
+          calRmsSum += rms;
+          calLowSum += lowAvg;
+          micRafRef.current = window.requestAnimationFrame(sampleAudio);
+          return;
         }
-        setBlowCharge(charge);
+
+        if (!isCalibrated) {
+          isCalibrated = true;
+          if (calSamples > 0) {
+            ambientRms = Math.min(0.22, calRmsSum / calSamples);
+            ambientLow = Math.min(155, calLowSum / calSamples);
+          }
+          meterMv.set(0.08);
+          setMicState("listening");
+        }
+
+        const rmsThreshold = Math.max(0.095, ambientRms * 2.5 + 0.045);
+        const lowThreshold = Math.max(78, ambientLow * 1.85 + 28);
+        const strongPuffRms = Math.max(0.18, ambientRms * 3.4 + 0.07);
+
+        const isBlowing =
+          (rms > rmsThreshold && lowAvg > lowThreshold) || rms > strongPuffRms;
+
+        if (isBlowing) {
+          const rmsExcess = Math.min(
+            1,
+            Math.max(0, (rms - rmsThreshold) / Math.max(0.08, rmsThreshold))
+          );
+          const lowExcess = Math.min(
+            1,
+            Math.max(0, (lowAvg - lowThreshold) / Math.max(45, lowThreshold * 0.7))
+          );
+          const intensity = Math.min(
+            1,
+            0.35 + Math.max(rmsExcess, lowExcess) * 0.65
+          );
+          breathMv.set(intensity);
+          charge = Math.min(1, charge + dtSec * (1.15 + intensity * 0.85));
+          meterMv.set(Math.max(0.08, Math.max(intensity * 0.65, charge)));
+        } else {
+          ambientRms = ambientRms * 0.985 + rms * 0.015;
+          ambientLow = ambientLow * 0.985 + lowAvg * 0.015;
+
+          const subtleMove = Math.min(
+            0.18,
+            Math.max(0, (rms - ambientRms) / Math.max(0.12, rmsThreshold)) * 0.2
+          );
+          breathMv.set(subtleMove);
+          charge = Math.max(0, charge - dtSec * 1.45);
+          meterMv.set(Math.max(0.08, Math.max(subtleMove * 0.4, charge)));
+        }
 
         if (charge >= 1) {
-          extinguishCandle();
+          extinguishCandle(1);
           return;
         }
 
@@ -269,7 +353,7 @@ export function CandleBlowStep({
     }
   };
 
-  // Xử lý chạm & vuốt siêu nhạy trên iOS/Android (không bị xung đột touch-action vs onClick)
+  // Xử lý chạm & vuốt mượt trực tiếp qua MotionValue (0 re-render khi kéo)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (blownRef.current) return;
     pointerStartRef.current = { x: e.clientX, y: e.clientY };
@@ -279,13 +363,13 @@ export function CandleBlowStep({
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (blownRef.current || !pointerStartRef.current) return;
     const dx = e.clientX - pointerStartRef.current.x;
-    const clamped = Math.max(-28, Math.min(28, dx * 0.7));
-    setSwipeTilt(clamped);
+    const clamped = Math.max(-30, Math.min(30, dx * 0.72));
+    swipeMv.set(clamped);
 
-    if (Math.abs(dx) >= 24) {
+    if (Math.abs(dx) >= 26) {
       didSwipeRef.current = true;
       pointerStartRef.current = null;
-      extinguishCandle();
+      extinguishCandle(dx >= 0 ? 1 : -1);
     }
   };
 
@@ -293,23 +377,21 @@ export function CandleBlowStep({
     if (blownRef.current) return;
     const start = pointerStartRef.current;
     pointerStartRef.current = null;
-    setSwipeTilt(0);
+    swipeMv.set(0);
 
-    // Chạm trực tiếp vào chiếc bánh hoặc ngọn nến để thổi tắt ngay
     if (start && !didSwipeRef.current) {
       const dist = Math.hypot(e.clientX - start.x, e.clientY - start.y);
       if (dist < 22) {
-        extinguishCandle();
+        extinguishCandle(1);
       }
     }
   };
 
   const handlePointerCancel = () => {
     pointerStartRef.current = null;
-    setSwipeTilt(0);
+    swipeMv.set(0);
   };
 
-  const flameSkew = swipeTilt + breathIntensity * 20;
   const { copy } = birthdayConfig;
 
   const micNotice =
@@ -323,56 +405,62 @@ export function CandleBlowStep({
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -16 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="flex min-h-[100dvh] w-full flex-col items-center justify-center px-6 py-16 text-center"
+      exit={{ opacity: 0, y: -14 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      className="flex min-h-[100dvh] w-full flex-col items-center justify-center px-6 py-12 text-center"
     >
       <div className="w-full max-w-[400px]">
-        {/* Dòng dẫn đầu màn hình */}
-        <AnimatePresence mode="wait">
-          {!isBlownOut ? (
-            <motion.div
-              key="prompt-header"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.45 }}
-              className="space-y-2.5"
-            >
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5B8CE]/25 bg-[#F5B8CE]/12 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-[#F7C7D8] uppercase">
-                <Sparkles className="h-3 w-3" />
-                {copy.step2.eyebrow}
-              </span>
-              <h2 className="font-serif text-[32px] font-medium tracking-[-0.015em] text-[#FDF4F7] sm:text-[36px]">
-                {copy.step2.headline}
-              </h2>
-              <p className="mx-auto max-w-[310px] text-[14px] leading-relaxed text-[#D8C2CB]">
-                {copy.step2.subline}
-              </p>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="blown-header"
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-2"
-            >
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D46A8E]/25 bg-white/80 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[#B44F72] uppercase">
-                <Sparkles className="h-3 w-3" />
-                GỬI ĐIỀU ƯỚC
-              </span>
-              <h2 className="font-serif text-[32px] font-medium tracking-[-0.015em] text-[#2B1D24] sm:text-[36px]">
-                {copy.step2.wishSentTitle}
-              </h2>
-              <p className="text-[14px] text-[#745E69]">
-                {copy.step2.wishSentSub}
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Dòng dẫn đầu màn hình — cố định chiều cao tối thiểu để bánh kem KHÔNG bị nhảy vị trí */}
+        <div className="flex min-h-[132px] flex-col justify-end">
+          <AnimatePresence mode="wait">
+            {!isBlownOut ? (
+              <motion.div
+                key="prompt-header"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-2.5"
+              >
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5B8CE]/25 bg-[#F5B8CE]/12 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-[#F7C7D8] uppercase">
+                  <Sparkles className="h-3 w-3" />
+                  {copy.step2.eyebrow}
+                </span>
+                <h2 className="font-serif text-[32px] font-medium tracking-[-0.015em] text-[#FDF4F7] sm:text-[36px]">
+                  {copy.step2.headline}
+                </h2>
+                <p className="mx-auto max-w-[310px] text-[14px] leading-relaxed text-[#D8C2CB]">
+                  {copy.step2.subline}
+                </p>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="blown-header"
+                initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{
+                  duration: 0.6,
+                  delay: 0.12,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="space-y-2 pb-2"
+              >
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D46A8E]/25 bg-white/80 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[#B44F72] uppercase">
+                  <Sparkles className="h-3 w-3" />
+                  GỬI ĐIỀU ƯỚC
+                </span>
+                <h2 className="font-serif text-[32px] font-medium tracking-[-0.015em] text-[#2B1D24] sm:text-[36px]">
+                  {copy.step2.wishSentTitle}
+                </h2>
+                <p className="text-[14px] text-[#745E69]">
+                  {copy.step2.wishSentSub}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Vùng tương tác bánh sinh nhật tối giản tông hồng phấn */}
         <div
@@ -382,26 +470,27 @@ export function CandleBlowStep({
           onKeyDown={(e) => {
             if ((e.key === "Enter" || e.key === " ") && !isBlownOut) {
               e.preventDefault();
-              extinguishCandle();
+              extinguishCandle(1);
             }
           }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
-          className="no-callout group relative mx-auto mt-6 flex h-[288px] w-[280px] flex-col items-center justify-end cursor-pointer select-none focus-visible:outline-none"
+          className="no-callout group relative mx-auto mt-4 flex h-[288px] w-[280px] flex-col items-center justify-end cursor-pointer select-none focus-visible:outline-none"
         >
-          {/* Hào quang ánh nến ấm pha ánh hồng dịu */}
+          {/* Hào quang ánh nến ấm pha ánh hồng dịu — thu nhỏ và tắt dịu khi nến tắt */}
           <motion.div
             aria-hidden="true"
-            animate={{
-              opacity: isBlownOut ? 0 : [0.58, 0.82, 0.64, 0.8],
-              scale: isBlownOut ? 0.6 : [1, 1.06, 0.98, 1.04],
-            }}
+            animate={
+              isBlownOut
+                ? { opacity: 0, scale: 0.55 }
+                : { opacity: [0.56, 0.8, 0.62, 0.78], scale: [1, 1.05, 0.98, 1.03] }
+            }
             transition={
               isBlownOut
-                ? { duration: 0.4 }
-                : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
+                ? { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
+                : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
             }
             className="pointer-events-none absolute top-4 left-1/2 h-44 w-44 -translate-x-1/2 rounded-full blur-[46px]"
             style={{
@@ -412,7 +501,53 @@ export function CandleBlowStep({
 
           {/* Khung bánh kem & ngọn lửa khớp trục tâm tuyệt đối (x = 130px, đỉnh bấc y = 95px) */}
           <div className="relative h-[270px] w-[260px]">
-            {/* Ngọn lửa riêng biệt căn giữa tuyệt đối ngay đỉnh bấc nến (không bị lệch tâm SVG trên mobile/Safari) */}
+            {/* Vệt gió nhẹ lướt ngang qua ngọn nến khi vừa thổi tắt */}
+            <AnimatePresence>
+              {isBlownOut && (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 260 120"
+                  className="pointer-events-none absolute top-[20px] left-0 z-20 h-[120px] w-[260px] overflow-visible"
+                  fill="none"
+                  style={{
+                    transform: blowDirection === -1 ? "scaleX(-1)" : undefined,
+                  }}
+                >
+                  <motion.path
+                    d="M66 64 C94 56, 126 56, 158 64 C174 68, 188 64, 196 56"
+                    stroke="#FDE6EE"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{
+                      pathLength: [0, 0.75, 1],
+                      opacity: [0, 0.65, 0],
+                      x: [0, 14],
+                    }}
+                    transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                  <motion.path
+                    d="M82 78 C110 73, 138 74, 168 79 C180 81, 190 78, 198 72"
+                    stroke="#F6C8D8"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{
+                      pathLength: [0, 0.7, 1],
+                      opacity: [0, 0.5, 0],
+                      x: [0, 18],
+                    }}
+                    transition={{
+                      duration: 0.56,
+                      delay: 0.04,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  />
+                </svg>
+              )}
+            </AnimatePresence>
+
+            {/* Lớp ngoài của ngọn lửa: nhận lực gió/vuốt từ MotionValue + hiệu ứng nghiêng tắt phụt */}
             <AnimatePresence>
               {!isBlownOut && (
                 <motion.div
@@ -422,93 +557,103 @@ export function CandleBlowStep({
                     marginLeft: -22,
                     top: 43,
                     transformOrigin: "50% 100%",
+                    skewX: flameSkewX,
+                    rotate: flameRotate,
+                    scaleX: flameScaleX,
+                    scaleY: flameScaleY,
                   }}
-                  initial={{ scale: 0.75, opacity: 0 }}
-                  animate={{
-                    opacity: 1,
-                    scaleX: Math.max(0.68, 1 - breathIntensity * 0.25),
-                    scaleY: [
-                      Math.max(0.68, 1 - breathIntensity * 0.22),
-                      Math.max(0.72, 1.07 - breathIntensity * 0.18),
-                      Math.max(0.65, 0.96 - breathIntensity * 0.22),
-                      Math.max(0.7, 1.04 - breathIntensity * 0.16),
-                    ],
-                    skewX: flameSkew,
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{
+                    skewX: blowDirection * 42,
+                    rotate: blowDirection * 22,
+                    x: blowDirection * 12,
+                    scaleX: 0.38,
+                    scaleY: 0.14,
+                    opacity: 0,
+                    transition: {
+                      duration: 0.3,
+                      ease: [0.32, 0, 0.67, 0],
+                    },
                   }}
-                  exit={{ scale: 0, opacity: 0, y: -6 }}
-                  transition={{
-                    opacity: { duration: 0.3 },
-                    scaleY: {
-                      duration: 1.35,
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="pointer-events-none absolute z-10 h-[54px] w-[44px] will-change-transform"
+                >
+                  {/* Lớp trong của ngọn lửa: nhịp cháy lung linh tự nhiên liên tục không bao giờ bị reset */}
+                  <motion.div
+                    style={{ transformOrigin: "50% 100%" }}
+                    animate={{
+                      scaleY: [1, 1.06, 0.96, 1.035, 0.985, 1],
+                      scaleX: [1, 0.97, 1.025, 0.98, 1.015, 1],
+                      rotate: [0, -1.6, 1.5, -1.1, 0.9, 0],
+                    }}
+                    transition={{
+                      duration: 2.3,
                       repeat: Infinity,
                       ease: "easeInOut",
-                    },
-                    skewX: { type: "spring", stiffness: 260, damping: 18 },
-                  }}
-                  className="pointer-events-none absolute z-10 h-[54px] w-[44px]"
-                >
-                  <svg
-                    viewBox="0 0 44 54"
-                    className="h-full w-full overflow-visible"
-                    fill="none"
+                    }}
+                    className="h-full w-full will-change-transform"
                   >
-                    <defs>
-                      <linearGradient
-                        id="flameOuter"
-                        x1="0.5"
-                        y1="0"
-                        x2="0.5"
-                        y2="1"
-                      >
-                        <stop offset="0%" stopColor="#FFF6CC" />
-                        <stop offset="48%" stopColor="#F8B46D" />
-                        <stop
-                          offset="100%"
-                          stopColor="#E47A6A"
-                          stopOpacity="0.92"
-                        />
-                      </linearGradient>
-                      <linearGradient
-                        id="flameInner"
-                        x1="0.5"
-                        y1="0"
-                        x2="0.5"
-                        y2="1"
-                      >
-                        <stop offset="0%" stopColor="#FFFFFF" />
-                        <stop offset="70%" stopColor="#FFE8B0" />
-                        <stop
-                          offset="100%"
-                          stopColor="#F9BC7A"
-                          stopOpacity="0.4"
-                        />
-                      </linearGradient>
-                    </defs>
-                    {/* Quầng sáng quanh ngọn lửa */}
-                    <ellipse
-                      cx="22"
-                      cy="32"
-                      rx="17"
-                      ry="21"
-                      fill="#FAD08E"
-                      opacity="0.24"
-                    />
-                    {/* Ngọn lửa ngoài */}
-                    <path
-                      d="M22 4 C31 18, 35 29, 33 39 C31 47, 27 52, 22 52 C17 52, 13 47, 11 39 C9 29, 13 18, 22 4 Z"
-                      fill="url(#flameOuter)"
-                    />
-                    {/* Lõi lửa sáng trắng vàng */}
-                    <path
-                      d="M22 19 C27 28, 28 35, 27 42 C26 47, 24 50, 22 50 C20 50, 18 47, 17 42 C16 35, 17 28, 22 19 Z"
-                      fill="url(#flameInner)"
-                    />
-                  </svg>
+                    <svg
+                      viewBox="0 0 44 54"
+                      className="h-full w-full overflow-visible"
+                      fill="none"
+                    >
+                      <defs>
+                        <linearGradient
+                          id="flameOuter"
+                          x1="0.5"
+                          y1="0"
+                          x2="0.5"
+                          y2="1"
+                        >
+                          <stop offset="0%" stopColor="#FFF6CC" />
+                          <stop offset="48%" stopColor="#F8B46D" />
+                          <stop
+                            offset="100%"
+                            stopColor="#E47A6A"
+                            stopOpacity="0.92"
+                          />
+                        </linearGradient>
+                        <linearGradient
+                          id="flameInner"
+                          x1="0.5"
+                          y1="0"
+                          x2="0.5"
+                          y2="1"
+                        >
+                          <stop offset="0%" stopColor="#FFFFFF" />
+                          <stop offset="70%" stopColor="#FFE8B0" />
+                          <stop
+                            offset="100%"
+                            stopColor="#F9BC7A"
+                            stopOpacity="0.4"
+                          />
+                        </linearGradient>
+                      </defs>
+                      <ellipse
+                        cx="22"
+                        cy="32"
+                        rx="17"
+                        ry="21"
+                        fill="#FAD08E"
+                        opacity="0.24"
+                      />
+                      <path
+                        d="M22 4 C31 18, 35 29, 33 39 C31 47, 27 52, 22 52 C17 52, 13 47, 11 39 C9 29, 13 18, 22 4 Z"
+                        fill="url(#flameOuter)"
+                      />
+                      <path
+                        d="M22 19 C27 28, 28 35, 27 42 C26 47, 24 50, 22 50 C20 50, 18 47, 17 42 C16 35, 17 28, 22 19 Z"
+                        fill="url(#flameInner)"
+                      />
+                    </svg>
+                  </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            {/* SVG bánh sinh nhật phong cách patisserie hồng phấn + thân nến + làn khói */}
+            {/* SVG bánh sinh nhật phong cách patisserie hồng phấn + thân nến + tàn đỏ + 3 làn khói mềm */}
             <svg
               viewBox="0 0 260 270"
               className="relative h-[270px] w-[260px] overflow-visible"
@@ -534,38 +679,82 @@ export function CandleBlowStep({
                   <stop offset="50%" stopColor="#FDF4F7" />
                   <stop offset="100%" stopColor="#DEC0CC" />
                 </linearGradient>
+                <filter id="smokeSoftBlur" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="1.4" />
+                </filter>
               </defs>
 
-              {/* Làn khói mảnh bay lên khi nến vừa tắt */}
+              {/* Tàn lửa đỏ ấm & 3 làn khói mảnh uốn lượn bay lên mượt mà khi nến vừa tắt */}
               <AnimatePresence>
                 {isBlownOut && (
                   <g>
+                    {/* Làn khói chính uốn lượn nhẹ */}
                     <motion.path
-                      d="M130 96 C125 80, 138 66, 128 48 C122 36, 132 24, 126 12"
-                      stroke="#B89DA9"
-                      strokeWidth="2.2"
+                      d="M130 95 C124 80, 138 66, 128 49 C121 37, 134 22, 127 6"
+                      stroke="#A98F9B"
+                      strokeWidth="2.6"
                       strokeLinecap="round"
-                      initial={{ pathLength: 0, opacity: 0.78, y: 6 }}
-                      animate={{ pathLength: 1, opacity: 0, y: -22 }}
-                      transition={{ duration: 1.45, ease: "easeOut" }}
+                      filter="url(#smokeSoftBlur)"
+                      initial={{ pathLength: 0, opacity: 0, y: 4 }}
+                      animate={{
+                        pathLength: [0, 0.82, 1],
+                        opacity: [0, 0.72, 0.4, 0],
+                        y: [4, -10, -28],
+                        x: [0, blowDirection * 4, blowDirection * 9],
+                      }}
+                      transition={{
+                        duration: 1.7,
+                        delay: 0.14,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
                     />
+                    {/* Làn khói phụ bay bổng */}
                     <motion.path
-                      d="M132 94 C140 78, 126 62, 136 44 C141 34, 134 22, 140 12"
-                      stroke="#D2BAC4"
-                      strokeWidth="1.6"
+                      d="M131 94 C139 78, 126 62, 136 44 C142 32, 133 18, 141 4"
+                      stroke="#C6B0BA"
+                      strokeWidth="1.9"
                       strokeLinecap="round"
-                      initial={{ pathLength: 0, opacity: 0.65, y: 4 }}
-                      animate={{ pathLength: 1, opacity: 0, y: -28 }}
-                      transition={{ duration: 1.6, delay: 0.08, ease: "easeOut" }}
+                      filter="url(#smokeSoftBlur)"
+                      initial={{ pathLength: 0, opacity: 0, y: 2 }}
+                      animate={{
+                        pathLength: [0, 0.78, 1],
+                        opacity: [0, 0.58, 0.3, 0],
+                        y: [2, -14, -34],
+                        x: [0, blowDirection * 6, blowDirection * 12],
+                      }}
+                      transition={{
+                        duration: 1.85,
+                        delay: 0.22,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
                     />
+                    {/* Làn khói tơ siêu mảnh */}
+                    <motion.path
+                      d="M129 94 C122 83, 132 70, 124 55 C119 45, 127 32, 122 18"
+                      stroke="#D8C5CE"
+                      strokeWidth="1.3"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0, opacity: 0, y: 2 }}
+                      animate={{
+                        pathLength: [0, 0.85, 1],
+                        opacity: [0, 0.45, 0],
+                        y: [2, -20],
+                      }}
+                      transition={{
+                        duration: 1.55,
+                        delay: 0.28,
+                        ease: "easeOut",
+                      }}
+                    />
+                    {/* Đốm tàn lửa đỏ ấm trên đầu bấc nến dịu dần rồi tắt */}
                     <motion.circle
                       cx="130"
                       cy="95"
-                      r="2.5"
-                      fill="#E88DAE"
-                      initial={{ opacity: 0.9, scale: 1 }}
-                      animate={{ opacity: 0, scale: 0.3 }}
-                      transition={{ duration: 0.7 }}
+                      r="3"
+                      fill="#F08A6C"
+                      initial={{ opacity: 0.95, scale: 1.15 }}
+                      animate={{ opacity: [0.95, 0.75, 0], scale: [1.15, 0.9, 0.3] }}
+                      transition={{ duration: 0.85, delay: 0.08, ease: "easeOut" }}
                     />
                   </g>
                 )}
@@ -640,87 +829,87 @@ export function CandleBlowStep({
                 fill="#F7E8EE"
                 opacity="0.75"
               />
-              {/* Bóng mềm dưới đĩa */}
-              <ellipse
+              {/* Bóng mềm dưới đĩa chuyển sắc dịu */}
+              <motion.ellipse
                 cx="130"
                 cy="251"
                 rx="74"
                 ry="7"
-                fill={isBlownOut ? "rgba(138,62,92,0.11)" : "rgba(0,0,0,0.44)"}
+                animate={{
+                  fill: isBlownOut
+                    ? "rgba(138, 62, 92, 0.11)"
+                    : "rgba(0, 0, 0, 0.44)",
+                }}
+                transition={{ duration: 0.7 }}
               />
             </svg>
           </div>
         </div>
 
-        {/* Khu vực điều khiển tương tác (Chạm/Vuốt + Tùy chọn Micro Web Audio) */}
-        <AnimatePresence>
-          {!isBlownOut && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.35 }}
-              className="mt-5 flex flex-col items-center gap-3.5"
-            >
-              {/* Thanh đo cường độ & tiến trình hơi thổi khi micro đang lắng nghe */}
-              {micState === "listening" && (
-                <div className="w-52 space-y-1.5">
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
-                    <motion.div
-                      className="h-full rounded-full bg-gradient-to-r from-[#E27A9E] via-[#F2A6C0] to-[#FDE4ED]"
-                      animate={{
-                        width: `${Math.max(
-                          10,
-                          Math.max(breathIntensity * 0.75, blowCharge) * 100
-                        )}%`,
-                      }}
-                      transition={{ duration: 0.08 }}
-                    />
-                  </div>
-                  <p className="text-[12px] text-[#F4D3DF]">
-                    {copy.step2.micButtonListening}
-                  </p>
-                </div>
-              )}
-
-              {/* Hàng nút thao tác nhanh */}
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={extinguishCandle}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#FDEFF4] px-5 py-2.5 text-[13px] font-semibold text-[#2B1D24] shadow-[0_10px_28px_-8px_rgba(248,186,209,0.45)] transition hover:bg-white active:scale-95 cursor-pointer"
-                >
-                  <Wind className="h-4 w-4 text-[#C95C82]" />
-                  {copy.step2.tapHint}
-                </button>
-
-                {micState !== "listening" && (
-                  <button
-                    type="button"
-                    onClick={enableMicrophone}
-                    disabled={micState === "requesting"}
-                    className="glass-dark inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-medium text-[#F5DCE6] transition hover:border-[#F8CFE0]/35 hover:text-white active:scale-95 cursor-pointer disabled:opacity-60"
-                  >
-                    {micNotice ? (
-                      <MicOff className="h-3.5 w-3.5 text-[#F19BB8]" />
-                    ) : (
-                      <Mic className="h-3.5 w-3.5 text-[#F5B0C8]" />
-                    )}
-                    {micState === "requesting"
-                      ? "Đang xin quyền thu âm..."
-                      : copy.step2.micButtonEnable}
-                  </button>
-                )}
+        {/* Khu vực điều khiển tương tác — giữ cố định không gian để bánh kem không giật lên/xuống */}
+        <motion.div
+          animate={{
+            opacity: isBlownOut ? 0 : 1,
+            y: isBlownOut ? 8 : 0,
+          }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className={`mt-5 flex min-h-[118px] flex-col items-center justify-start gap-3.5 ${
+            isBlownOut ? "pointer-events-none" : ""
+          }`}
+        >
+          {/* Thanh đo hơi thổi chạy hoàn toàn trên GPU bằng scaleX */}
+          {(micState === "calibrating" || micState === "listening") && (
+            <div className="w-56 space-y-1.5">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
+                <motion.div
+                  style={{ scaleX: smoothMeter, transformOrigin: "0% 50%" }}
+                  className="h-full w-full rounded-full bg-gradient-to-r from-[#E27A9E] via-[#F2A6C0] to-[#FDE4ED] will-change-transform"
+                />
               </div>
-
-              {micNotice && (
-                <p className="max-w-[330px] text-[12px] leading-relaxed text-[#E3BDCB]">
-                  {micNotice}
-                </p>
-              )}
-            </motion.div>
+              <p className="text-[12px] text-[#F4D3DF]">
+                {micState === "calibrating"
+                  ? "Đang ổn định âm thanh..."
+                  : copy.step2.micButtonListening}
+              </p>
+            </div>
           )}
-        </AnimatePresence>
+
+          {/* Hàng nút thao tác nhanh */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => extinguishCandle(1)}
+              className="inline-flex items-center gap-2 rounded-full bg-[#FDEFF4] px-5 py-2.5 text-[13px] font-semibold text-[#2B1D24] shadow-[0_10px_28px_-8px_rgba(248,186,209,0.45)] transition hover:bg-white active:scale-95 cursor-pointer"
+            >
+              <Wind className="h-4 w-4 text-[#C95C82]" />
+              {copy.step2.tapHint}
+            </button>
+
+            {micState !== "listening" && micState !== "calibrating" && (
+              <button
+                type="button"
+                onClick={enableMicrophone}
+                disabled={micState === "requesting"}
+                className="glass-dark inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-medium text-[#F5DCE6] transition hover:border-[#F8CFE0]/35 hover:text-white active:scale-95 cursor-pointer disabled:opacity-60"
+              >
+                {micNotice ? (
+                  <MicOff className="h-3.5 w-3.5 text-[#F19BB8]" />
+                ) : (
+                  <Mic className="h-3.5 w-3.5 text-[#F5B0C8]" />
+                )}
+                {micState === "requesting"
+                  ? "Đang xin quyền thu âm..."
+                  : copy.step2.micButtonEnable}
+              </button>
+            )}
+          </div>
+
+          {micNotice && (
+            <p className="max-w-[330px] text-[12px] leading-relaxed text-[#E3BDCB]">
+              {micNotice}
+            </p>
+          )}
+        </motion.div>
       </div>
     </motion.section>
   );

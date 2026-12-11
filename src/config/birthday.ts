@@ -35,8 +35,8 @@ export const birthdayConfig = {
   recipient: {
     name: "Minh Anh",
     nickname: "Người bạn mới thú vị",
-    birthDate: "2001-12-09T08:30:00+07:00",
-    passCode: "THẺ SINH NHẬT · SỐ 0912",
+    birthDate: "2005-12-17T08:30:00+07:00",
+    passCode: "THẺ SINH NHẬT · SỐ 1712",
     edition: "PHIÊN BẢN ĐẶC BIỆT",
   },
 
@@ -181,7 +181,8 @@ export const birthdayConfig = {
     step2: {
       eyebrow: "ƯỚC MỘT ĐIỀU NHỎ NHÉ",
       headline: "Thổi tắt ngọn nến nào",
-      subline: "Chạm hoặc vuốt nhẹ qua ngọn lửa — hoặc bật thu âm để thổi thật.",
+      subline:
+        "Chạm hoặc vuốt nhẹ qua ngọn lửa — hoặc bật thu âm để thổi nhé ^^.",
       micButtonEnable: "Bật thu âm để thổi thật",
       micButtonListening: "Đang lắng nghe... hãy thổi nhẹ vào điện thoại",
       micNeedsHttps:

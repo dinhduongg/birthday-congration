@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import {
-  AmbientBackground,
-  type ExperienceStage,
-} from "./AmbientBackground";
+import { AmbientBackground, type ExperienceStage } from "./AmbientBackground";
 import { MusicToggle } from "./MusicToggle";
 import { BentoRevealStep } from "./steps/BentoRevealStep";
 import { BirthdayPassStep } from "./steps/BirthdayPassStep";
@@ -25,7 +22,7 @@ export function BirthdayExperience() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-[100dvh] w-full">
+      <div className="relative min-h-dvh w-full">
         {/* Nền chuyển sắc mịn thích ứng theo từng chặng cảm xúc */}
         <AmbientBackground stage={stage} />
 

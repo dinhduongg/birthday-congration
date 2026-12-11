@@ -18,6 +18,7 @@ export function AmbientBackground({ stage }: AmbientBackgroundProps) {
     <div
       aria-hidden="true"
       className="fixed inset-0 -z-10 overflow-hidden pointer-events-none"
+      style={{ transform: "translateZ(0)" }}
     >
       {/* Nền sáng editorial (Bước 1 & Bước 3) */}
       <motion.div
@@ -33,57 +34,65 @@ export function AmbientBackground({ stage }: AmbientBackgroundProps) {
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
       />
 
-      {/* Các đốm sáng chuyển sắc mịn cho chế độ sáng / lễ hội */}
+      {/* Các đốm sáng chuyển sắc mịn dùng radial-gradient thuần (siêu nhẹ GPU, tuyệt đối không gây chớp đen mobile) */}
       <motion.div
         className="absolute inset-0"
         initial={false}
         animate={{ opacity: isCandleDark ? 0 : 1 }}
         transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
       >
-        {/* Orb 1 — Đào phấn ấm */}
+        {/* Orb 1 — Hồng anh đào phấn */}
         <motion.div
-          className="absolute -top-24 -left-24 h-[420px] w-[420px] rounded-full blur-[90px] sm:h-[540px] sm:w-[540px]"
-          style={{ backgroundColor: meshColors.orb1 }}
+          className="absolute -top-36 -left-36 h-[560px] w-[560px] rounded-full will-change-transform sm:h-[720px] sm:w-[720px]"
+          style={{
+            background: `radial-gradient(circle, ${meshColors.orb1} 0%, rgba(250,212,225,0.35) 38%, rgba(250,212,225,0) 70%)`,
+          }}
           animate={{
-            x: isFestive ? [0, 28, -12, 0] : [0, 14, -8, 0],
-            y: isFestive ? [0, 22, -16, 0] : [0, 12, -10, 0],
-            opacity: isFestive ? 0.62 : 0.45,
+            x: isFestive ? [0, 26, -12, 0] : [0, 14, -8, 0],
+            y: isFestive ? [0, 20, -14, 0] : [0, 12, -10, 0],
+            opacity: isFestive ? 0.85 : 0.72,
           }}
           transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Orb 2 — Vàng champagne */}
+        {/* Orb 2 — Hồng lụa */}
         <motion.div
-          className="absolute top-[18%] -right-28 h-[380px] w-[380px] rounded-full blur-[95px] sm:h-[520px] sm:w-[520px]"
-          style={{ backgroundColor: meshColors.orb2 }}
+          className="absolute top-[10%] -right-40 h-[540px] w-[540px] rounded-full will-change-transform sm:h-[700px] sm:w-[700px]"
+          style={{
+            background: `radial-gradient(circle, ${meshColors.orb2} 0%, rgba(245,198,214,0.35) 38%, rgba(245,198,214,0) 70%)`,
+          }}
           animate={{
-            x: [0, -24, 10, 0],
-            y: [0, 28, -14, 0],
-            opacity: isFestive ? 0.66 : 0.42,
+            x: [0, -22, 10, 0],
+            y: [0, 24, -12, 0],
+            opacity: isFestive ? 0.86 : 0.7,
           }}
           transition={{ duration: 19, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Orb 3 — Hồng đất dịu */}
+        {/* Orb 3 — Đào hồng dịu */}
         <motion.div
-          className="absolute -bottom-28 left-[14%] h-[360px] w-[360px] rounded-full blur-[95px] sm:h-[480px] sm:w-[480px]"
-          style={{ backgroundColor: meshColors.orb3 }}
+          className="absolute -bottom-40 left-[6%] h-[520px] w-[520px] rounded-full will-change-transform sm:h-[680px] sm:w-[680px]"
+          style={{
+            background: `radial-gradient(circle, ${meshColors.orb3} 0%, rgba(248,223,216,0.32) 38%, rgba(248,223,216,0) 70%)`,
+          }}
           animate={{
-            x: [0, 22, -18, 0],
-            y: [0, -18, 12, 0],
-            opacity: isFestive ? 0.55 : 0.36,
+            x: [0, 20, -16, 0],
+            y: [0, -16, 12, 0],
+            opacity: isFestive ? 0.8 : 0.65,
           }}
           transition={{ duration: 21, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Orb 4 — Xanh xô thơm tạo chiều sâu tinh tế */}
+        {/* Orb 4 — Tím lilac dịu tạo chiều sâu */}
         <motion.div
-          className="absolute bottom-[16%] right-[12%] h-[280px] w-[280px] rounded-full blur-[90px] sm:h-[380px] sm:w-[380px]"
-          style={{ backgroundColor: meshColors.orb4 }}
+          className="absolute bottom-[8%] right-[4%] h-[440px] w-[440px] rounded-full will-change-transform sm:h-[580px] sm:w-[580px]"
+          style={{
+            background: `radial-gradient(circle, ${meshColors.orb4} 0%, rgba(235,216,236,0.3) 38%, rgba(235,216,236,0) 70%)`,
+          }}
           animate={{
-            x: [0, -18, 14, 0],
-            y: [0, -20, 16, 0],
-            opacity: isFestive ? 0.42 : 0.32,
+            x: [0, -16, 14, 0],
+            y: [0, -18, 14, 0],
+            opacity: isFestive ? 0.68 : 0.56,
           }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -97,23 +106,20 @@ export function AmbientBackground({ stage }: AmbientBackgroundProps) {
         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
       >
         <div
-          className="absolute left-1/2 top-[44%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px]"
+          className="absolute left-1/2 top-[44%] h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{
             background:
-              "radial-gradient(circle, rgba(244,172,197,0.26) 0%, rgba(238,154,122,0.13) 45%, rgba(27,18,24,0) 75%)",
+              "radial-gradient(circle, rgba(244,172,197,0.24) 0%, rgba(238,154,122,0.11) 40%, rgba(27,18,24,0) 72%)",
           }}
         />
         <div
-          className="absolute -top-20 right-[10%] h-[300px] w-[300px] rounded-full blur-[110px]"
-          style={{ backgroundColor: "rgba(218, 128, 166, 0.16)" }}
+          className="absolute -top-24 right-[4%] h-[420px] w-[420px] rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(218,128,166,0.16) 0%, rgba(218,128,166,0) 70%)",
+          }}
         />
       </motion.div>
-
-      {/* Lớp hạt giấy tạp chí siêu mịn */}
-      <div
-        className="editorial-grain absolute inset-0 mix-blend-multiply"
-        style={{ opacity: isCandleDark ? 0.035 : 0.028 }}
-      />
     </div>
   );
 }

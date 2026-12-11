@@ -160,21 +160,21 @@ export function MusicToggle({ stage }: MusicToggleProps) {
             : birthdayConfig.copy.music.offLabel}
         </span>
 
-        <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">
+        <span aria-hidden="true" className="flex h-3 items-end gap-0.5">
           <span
-            className={`w-[2px] rounded-full transition-colors ${
+            className={`w-0.5 rounded-full transition-colors ${
               isDark ? "bg-[#F4ACC5]" : "bg-[#D46A8E]"
-            } ${isPlaying ? "h-full animate-eq-1 origin-bottom" : "h-[4px] opacity-45"}`}
+            } ${isPlaying ? "h-full animate-eq-1 origin-bottom" : "h-1 opacity-45"}`}
           />
           <span
-            className={`w-[2px] rounded-full transition-colors ${
+            className={`w-0.5 rounded-full transition-colors ${
               isDark ? "bg-[#F4ACC5]" : "bg-[#D46A8E]"
-            } ${isPlaying ? "h-full animate-eq-2 origin-bottom" : "h-[6px] opacity-45"}`}
+            } ${isPlaying ? "h-full animate-eq-2 origin-bottom" : "h-1.5 opacity-45"}`}
           />
           <span
-            className={`w-[2px] rounded-full transition-colors ${
+            className={`w-0.5 rounded-full transition-colors ${
               isDark ? "bg-[#F4ACC5]" : "bg-[#D46A8E]"
-            } ${isPlaying ? "h-full animate-eq-3 origin-bottom" : "h-[3px] opacity-45"}`}
+            } ${isPlaying ? "h-full animate-eq-3 origin-bottom" : "h-0.75 opacity-45"}`}
           />
         </span>
       </span>

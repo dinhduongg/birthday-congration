@@ -14,7 +14,6 @@ const RING_RADIUS = 46;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
-  const [progress, setProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
 
@@ -24,13 +23,35 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number | null>(null);
 
+  // Cập nhật trực tiếp DOM (vòng SVG + %) để tránh re-render thẻ kính mờ 60-120fps gây chớp đen trên mobile
+  const ringCircleRef = useRef<SVGCircleElement | null>(null);
+  const percentTextRef = useRef<HTMLSpanElement | null>(null);
+
+  const applyProgressVisuals = useCallback((value: number) => {
+    if (ringCircleRef.current) {
+      ringCircleRef.current.style.strokeDashoffset = String(
+        RING_CIRCUMFERENCE * (1 - value)
+      );
+    }
+    if (percentTextRef.current) {
+      if (value > 0.04 && !unlockedRef.current) {
+        percentTextRef.current.textContent = `${Math.round(value * 100)}%`;
+        percentTextRef.current.style.opacity = "1";
+      } else {
+        percentTextRef.current.textContent = "";
+        percentTextRef.current.style.opacity = "0";
+      }
+    }
+  }, []);
+
   const triggerUnlock = useCallback(() => {
     if (unlockedRef.current) return;
     unlockedRef.current = true;
     holdingRef.current = false;
+    progressRef.current = 1;
+    applyProgressVisuals(1);
     setIsHolding(false);
     setIsUnlocked(true);
-    setProgress(1);
 
     if (typeof navigator !== "undefined" && "vibrate" in navigator) {
       try {
@@ -43,7 +64,7 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
     window.setTimeout(() => {
       onUnlock();
     }, 340);
-  }, [onUnlock]);
+  }, [applyProgressVisuals, onUnlock]);
 
   const stepAnimation = useCallback(
     (timestamp: number) => {
@@ -58,7 +79,7 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
           1,
           progressRef.current + delta / HOLD_DURATION_MS
         );
-        setProgress(progressRef.current);
+        applyProgressVisuals(progressRef.current);
 
         if (progressRef.current >= 1) {
           triggerUnlock();
@@ -66,12 +87,11 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
         }
         rafRef.current = window.requestAnimationFrame(stepAnimation);
       } else {
-        // Tự thu hồi vòng tròn tiến trình mượt mà nếu thả tay sớm
         progressRef.current = Math.max(
           0,
           progressRef.current - delta / (HOLD_DURATION_MS * 0.42)
         );
-        setProgress(progressRef.current);
+        applyProgressVisuals(progressRef.current);
 
         if (progressRef.current > 0) {
           rafRef.current = window.requestAnimationFrame(stepAnimation);
@@ -81,7 +101,7 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
         }
       }
     },
-    [triggerUnlock]
+    [applyProgressVisuals, triggerUnlock]
   );
 
   const startHold = useCallback(() => {
@@ -122,25 +142,18 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
     };
   }, []);
 
-  const strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
   const { recipient, copy } = birthdayConfig;
 
   return (
     <motion.section
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96, y: -12 }}
-      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="flex min-h-[100dvh] w-full flex-col items-center justify-center px-5 py-16"
     >
-      {/* Thẻ Birthday Pass dạng tấm thiệp niêm phong kỹ thuật số */}
-      <motion.div
-        animate={{
-          scale: isUnlocked ? 1.025 : isHolding ? 0.992 : 1,
-        }}
-        transition={{ type: "spring", stiffness: 320, damping: 26 }}
-        className="glass-card relative w-full max-w-[392px] overflow-hidden rounded-[32px]"
-      >
+      {/* Thẻ Birthday Pass giữ lớp GPU ổn định (không scale trực tiếp lên backdrop-filter) */}
+      <div className="glass-card relative w-full max-w-[392px] overflow-hidden rounded-[32px]">
         {/* Ánh sáng lướt nhẹ dọc viền trên thẻ */}
         <div
           aria-hidden="true"
@@ -213,17 +226,22 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
           />
         </div>
 
-        {/* Phần tương tác: Nút "Chạm & giữ để mở quà" với vòng tròn tiến trình */}
+        {/* Phần tương tác: Nút "Chạm & giữ để mở quà" với vòng tròn tiến trình mượt */}
         <div className="relative flex flex-col items-center px-7 pt-6 pb-8">
           <button
             type="button"
             onPointerDown={(e) => {
               e.preventDefault();
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                // Ignore if unsupported
+              }
               startHold();
             }}
             onPointerUp={endHold}
-            onPointerLeave={endHold}
             onPointerCancel={endHold}
+            onLostPointerCapture={endHold}
             onKeyDown={(e) => {
               if (e.key === " " || e.key === "Enter") {
                 e.preventDefault();
@@ -243,7 +261,7 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
             {/* Vầng hào quang lan nhẹ khi đang giữ */}
             <motion.span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full bg-[#E88DAE]/28"
+              className="pointer-events-none absolute inset-0 rounded-full bg-[#E88DAE]/28 will-change-transform"
               animate={{
                 scale: isHolding ? 1.24 : 1,
                 opacity: isHolding ? 0.85 : 0,
@@ -251,13 +269,12 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
               transition={{ duration: 0.35, ease: "easeOut" }}
             />
 
-            {/* SVG vòng tròn tiến trình mượt theo lực nhấn giữ */}
+            {/* SVG vòng tròn tiến trình cập nhật trực tiếp qua DOM ref (0 re-render) */}
             <svg
               className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
               viewBox="0 0 108 108"
               aria-hidden="true"
             >
-              {/* Rãnh nền vòng tròn */}
               <circle
                 cx="54"
                 cy="54"
@@ -266,8 +283,8 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
                 stroke="#F2DCE4"
                 strokeWidth="3.5"
               />
-              {/* Vòng tiến trình hồng thạch anh */}
               <circle
+                ref={ringCircleRef}
                 cx="54"
                 cy="54"
                 r={RING_RADIUS}
@@ -276,7 +293,7 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
                 strokeWidth="4"
                 strokeLinecap="round"
                 strokeDasharray={RING_CIRCUMFERENCE}
-                strokeDashoffset={strokeDashoffset}
+                strokeDashoffset={RING_CIRCUMFERENCE}
               />
               <defs>
                 <linearGradient
@@ -298,7 +315,7 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
                 scale: isUnlocked ? 1.06 : isHolding ? 0.92 : 1,
               }}
               transition={{ type: "spring", stiffness: 420, damping: 26 }}
-              className={`relative flex h-[78px] w-[78px] flex-col items-center justify-center rounded-full transition-colors duration-300 ${
+              className={`relative flex h-[78px] w-[78px] flex-col items-center justify-center rounded-full transition-colors duration-300 will-change-transform ${
                 isUnlocked
                   ? "bg-[#D46A8E] text-white shadow-[0_10px_28px_-6px_rgba(212,106,142,0.62)]"
                   : isHolding
@@ -307,11 +324,11 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
               }`}
             >
               <Fingerprint className="h-7 w-7 stroke-[1.6]" />
-              {progress > 0.04 && !isUnlocked && (
-                <span className="mt-0.5 font-mono text-[10px] tabular-nums text-[#F7BBD0]">
-                  {Math.round(progress * 100)}%
-                </span>
-              )}
+              <span
+                ref={percentTextRef}
+                style={{ opacity: 0 }}
+                className="mt-0.5 h-[13px] font-mono text-[10px] leading-none tabular-nums text-[#F7BBD0] transition-opacity duration-150"
+              />
             </motion.span>
           </button>
 
@@ -329,7 +346,7 @@ export function BirthdayPassStep({ onUnlock }: BirthdayPassStepProps) {
             </p>
           </div>
         </div>
-      </motion.div>
+      </div>
     </motion.section>
   );
 }

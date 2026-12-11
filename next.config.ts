@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   experimental: {
     turbopackPluginRuntimeStrategy: "forceWorkerThreads",
   },
+  allowedDevOrigins: ["192.168.88.91"],
 };
 
 export default nextConfig;

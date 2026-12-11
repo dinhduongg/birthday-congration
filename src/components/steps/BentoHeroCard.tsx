@@ -31,13 +31,13 @@ export function BentoHeroCard() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full blur-[64px]"
+        className="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full blur-3xl"
         style={{ backgroundColor: "rgba(235, 210, 236, 0.38)" }}
       />
       {/* Đường viền sáng siêu mảnh kiểu thiệp in cao cấp */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-[7px] rounded-[22px] border border-white/60"
+        className="pointer-events-none absolute inset-1.75 rounded-[22px] border border-white/60"
       />
 
       <div className="relative">
@@ -61,7 +61,7 @@ export function BentoHeroCard() {
             {recipient.name}
             <span className="text-[#D46A8E]">.</span>
           </h1>
-          <p className="mt-4 max-w-[460px] text-[14.5px] leading-[1.7] text-[#66525C] sm:text-[15px]">
+          <p className="mt-4 max-w-115 text-[14.5px] leading-[1.7] text-[#66525C] sm:text-[15px]">
             {greeting.heroSubtitle}
           </p>
         </div>

@@ -21,7 +21,7 @@ export function BentoRevealStep({ onReplay }: BentoRevealStepProps) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, y: 12 }}
       transition={{ duration: 0.5 }}
-      className="mx-auto w-full max-w-[980px] px-4 pt-20 pb-14 sm:px-6 sm:pt-24 sm:pb-20"
+      className="mx-auto w-full max-w-245 px-4 pt-20 pb-14 sm:px-6 sm:pt-24 sm:pb-20"
     >
       {/* Dải thông tin tạp chí tinh gọn trên đầu Bento Grid */}
       <motion.header

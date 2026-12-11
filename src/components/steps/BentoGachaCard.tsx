@@ -174,7 +174,7 @@ export function BentoGachaCard() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.3 }}
-              className="rounded-[24px] border border-dashed border-[#EBCAD7] bg-gradient-to-b from-white/85 to-[#FDF3F7]/90 p-6 text-center"
+              className="rounded-3xl border border-dashed border-[#EBCAD7] bg-linear-to-b from-white/85 to-[#FDF3F7]/90 p-6 text-center"
             >
               <div className="mx-auto flex h-13 w-13 items-center justify-center rounded-2xl border border-[#F5DCE6] bg-white shadow-[0_10px_24px_-10px_rgba(212,106,142,0.3)]">
                 <Sparkles className="h-5 w-5 text-[#D46A8E]" />
@@ -188,11 +188,11 @@ export function BentoGachaCard() {
               <button
                 type="button"
                 onClick={handleSpin}
-                className="relative mt-5 inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#D4638A] via-[#DF779B] to-[#EA92B1] px-6 py-3.5 text-[14px] font-semibold text-white shadow-[0_14px_30px_-10px_rgba(212,99,138,0.62)] transition hover:brightness-[1.03] active:scale-[0.98] cursor-pointer sm:w-auto"
+                className="relative mt-5 inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-[#D4638A] via-[#DF779B] to-[#EA92B1] px-6 py-3.5 text-[14px] font-semibold text-white shadow-[0_14px_30px_-10px_rgba(212,99,138,0.62)] transition hover:brightness-[1.03] active:scale-[0.98] cursor-pointer sm:w-auto"
               >
                 <span
                   aria-hidden="true"
-                  className="animate-button-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                  className="animate-button-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/35 to-transparent"
                 />
                 <Sparkles className="relative h-4 w-4" />
                 <span className="relative">{gacha.spinButtonLabel}</span>
@@ -207,13 +207,13 @@ export function BentoGachaCard() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.2 }}
-              className="rounded-[24px] border border-[#F0CEDB] bg-gradient-to-b from-white/95 to-[#FDF3F7]/90 p-6 text-center shadow-inner"
+              className="rounded-3xl border border-[#F0CEDB] bg-linear-to-b from-white/95 to-[#FDF3F7]/90 p-6 text-center shadow-inner"
             >
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCECF2] px-3 py-1 font-mono text-[10px] font-medium tracking-[0.16em] text-[#B85679] uppercase">
                 <RefreshCw className="h-3 w-3 animate-spin" />
                 {gacha.spinningLabel}
               </span>
-              <div className="mt-4 flex min-h-[76px] items-center justify-center overflow-hidden">
+              <div className="mt-4 flex min-h-19 items-center justify-center overflow-hidden">
                 <motion.p
                   key={displayIndex}
                   initial={{ opacity: 0, y: 14 }}
@@ -238,12 +238,12 @@ export function BentoGachaCard() {
             >
               {/* Tấm Voucher Keepsake chuẩn thẩm mỹ chụp ảnh đăng Story */}
               <div
-                className={`relative overflow-hidden rounded-[24px] border ${currentAccent.border} bg-gradient-to-br ${currentAccent.ticketBg} shadow-[0_18px_38px_-18px_rgba(164,74,108,0.24)]`}
+                className={`relative overflow-hidden rounded-3xl border ${currentAccent.border} bg-linear-to-br ${currentAccent.ticketBg} shadow-[0_18px_38px_-18px_rgba(164,74,108,0.24)]`}
               >
                 {/* Khung viền mảnh sang trọng bên trong phiếu */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-[6px] rounded-[19px] border border-white/80"
+                  className="pointer-events-none absolute inset-1.5 rounded-[19px] border border-white/80"
                 />
 
                 {/* Phần nội dung chính của phiếu quà */}
@@ -287,7 +287,9 @@ export function BentoGachaCard() {
                     <span className="block font-mono text-[9.5px] tracking-[0.16em] text-[#A68E9A] uppercase">
                       PHIẾU QUÀ SINH NHẬT
                     </span>
-                    <p className={`mt-0.5 text-[11.5px] font-medium ${currentAccent.stampAccent}`}>
+                    <p
+                      className={`mt-0.5 text-[11.5px] font-medium ${currentAccent.stampAccent}`}
+                    >
                       {selectedPrize.validity}
                     </p>
                   </div>
@@ -306,12 +308,12 @@ export function BentoGachaCard() {
                   onClick={handleSpin}
                   whileHover={{ scale: 1.015 }}
                   whileTap={{ scale: 0.98 }}
-                  className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#D4638A] via-[#DF779B] to-[#EC94B3] px-5 py-3.5 text-[13.5px] font-semibold tracking-[0.01em] text-white shadow-[0_14px_28px_-10px_rgba(212,99,138,0.62)] ring-2 ring-[#F7CEDD]/80 transition hover:shadow-[0_16px_32px_-10px_rgba(212,99,138,0.75)] cursor-pointer"
+                  className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-[#D4638A] via-[#DF779B] to-[#EC94B3] px-5 py-3.5 text-[13.5px] font-semibold tracking-[0.01em] text-white shadow-[0_14px_28px_-10px_rgba(212,99,138,0.62)] ring-2 ring-[#F7CEDD]/80 transition hover:shadow-[0_16px_32px_-10px_rgba(212,99,138,0.75)] cursor-pointer"
                 >
                   {/* Ánh lướt nhẹ trên nút tạo điểm nhấn cao cấp */}
                   <span
                     aria-hidden="true"
-                    className="animate-button-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                    className="animate-button-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/35 to-transparent"
                   />
                   <RefreshCw className="relative h-4 w-4 transition-transform duration-500 group-hover:rotate-180" />
                   <span className="relative">{gacha.redrawButtonLabel}</span>
