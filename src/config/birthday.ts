@@ -33,7 +33,7 @@ export const birthdayConfig = {
    * - edition: Dòng nhãn nhỏ kiểu bìa tạp chí
    */
   recipient: {
-    name: "Minh Anh",
+    name: "Nhật Quang",
     nickname: "Người bạn mới thú vị",
     birthDate: "2005-12-17T08:30:00+07:00",
     passCode: "THẺ SINH NHẬT · SỐ 1712",
@@ -206,5 +206,26 @@ export const birthdayConfig = {
       ariaEnable: "Bật nhạc nền chúc mừng sinh nhật",
       ariaDisable: "Tắt nhạc nền chúc mừng sinh nhật",
     },
+  },
+
+  /**
+   * 7. ẢNH & NỘI DUNG XEM TRƯỚC KHI CHIA SẺ LINK (MESSENGER / ZALO / FACEBOOK)
+   * --------------------------------------------------------------------------
+   * - siteUrl: Tên miền web thật khi bạn đưa lên mạng (VD: "https://quasinhnhat.vercel.app").
+   *            Nếu để trống, hệ thống tự động nhận diện theo tên miền Vercel.
+   * - customImage: Ảnh xem trước riêng (VD: "/anh-bia.jpg" đặt trong thư mục public/
+   *                hoặc link ảnh https://...). Nếu để trống, hệ thống TỰ ĐỘNG TẠO
+   *                ảnh thiệp sinh nhật tông hồng phấn 1200×630 theo tên & ngày sinh ở trên.
+   * - title: Tiêu đề khi chia sẻ link (để trống sẽ tự lấy "Chúc Mừng Sinh Nhật, [Tên]")
+   * - description: Mô tả ngắn hiển thị bên dưới tiêu đề khi gửi link
+   * - imageAlt: Văn bản mô tả ảnh chia sẻ (để trống sẽ tự tạo theo tên người nhận)
+   */
+  share: {
+    siteUrl: "",
+    customImage: "/share-cover.jpg",
+    title: "",
+    description:
+      "Có một tấm thiệp sinh nhật nhỏ đang niêm phong dành riêng cho bạn. Chạm & giữ để mở quà nhé!",
+    imageAlt: "",
   },
 } as const;

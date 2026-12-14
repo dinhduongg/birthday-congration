@@ -29,14 +29,42 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+function resolveMetadataBase(): URL {
+  const configured = birthdayConfig.share.siteUrl.trim();
+  if (configured) {
+    return new URL(
+      configured.startsWith("http") ? configured : `https://${configured}`
+    );
+  }
+  const envUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_URL;
+  if (envUrl) {
+    return new URL(envUrl.startsWith("http") ? envUrl : `https://${envUrl}`);
+  }
+  return new URL("http://localhost:3000");
+}
+
+const shareTitle =
+  birthdayConfig.share.title.trim() ||
+  `Chúc Mừng Sinh Nhật, ${birthdayConfig.recipient.name} ✨`;
+const shareDescription = birthdayConfig.share.description;
+
 export const metadata: Metadata = {
-  title: `Chúc Mừng Sinh Nhật, ${birthdayConfig.recipient.name} ✨`,
-  description: `Một tấm thiệp sinh nhật nhỏ dành riêng cho ${birthdayConfig.recipient.name}.`,
+  metadataBase: resolveMetadataBase(),
+  title: shareTitle,
+  description: shareDescription,
   openGraph: {
-    title: `Chúc Mừng Sinh Nhật, ${birthdayConfig.recipient.name}`,
-    description: "Chạm & giữ để mở tấm thiệp sinh nhật đặc biệt hôm nay.",
+    title: shareTitle,
+    description: shareDescription,
     type: "website",
     locale: "vi_VN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: shareTitle,
+    description: shareDescription,
   },
 };
 
