@@ -1,16 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
+import { birthdayConfig } from "@/config/birthday";
 import { AmbientBackground, type ExperienceStage } from "./AmbientBackground";
 import { MusicToggle } from "./MusicToggle";
 import { BentoRevealStep } from "./steps/BentoRevealStep";
 import { BirthdayPassStep } from "./steps/BirthdayPassStep";
 import { CandleBlowStep } from "./steps/CandleBlowStep";
+import { ExpiredLockStep } from "./steps/ExpiredLockStep";
+
+type LockStatus = "checking" | "open" | "locked";
+
+function checkIsExpired(): boolean {
+  const { enabled, expiresAt } = birthdayConfig.accessLock;
+  if (!enabled) return false;
+  const expiryTime = new Date(expiresAt).getTime();
+  if (Number.isNaN(expiryTime)) return false;
+  return Date.now() >= expiryTime;
+}
 
 export function BirthdayExperience() {
+  const [lockStatus, setLockStatus] = useState<LockStatus>("checking");
   const [stage, setStage] = useState<ExperienceStage>("pass");
   const [sessionKey, setSessionKey] = useState(0);
+
+  useEffect(() => {
+    const evaluateLock = () => {
+      const params = new URLSearchParams(window.location.search);
+      const previewLocked = params.get("preview") === "locked";
+      if (previewLocked || checkIsExpired()) {
+        setLockStatus("locked");
+        setStage("pass");
+      } else {
+        setLockStatus("open");
+      }
+    };
+
+    evaluateLock();
+
+    // Kiểm tra định kỳ mỗi 15 giây để tự khóa ngay khi bước sang 00:00 ngày 18/12
+    const intervalId = window.setInterval(evaluateLock, 15000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   const handleReplay = () => {
     setSessionKey((prev) => prev + 1);
@@ -20,39 +52,46 @@ export function BirthdayExperience() {
     }
   };
 
+  const activeStage: ExperienceStage = lockStatus === "open" ? stage : "pass";
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-dvh w-full">
         {/* Nền chuyển sắc mịn thích ứng theo từng chặng cảm xúc */}
-        <AmbientBackground stage={stage} />
+        <AmbientBackground stage={activeStage} />
 
-        {/* Bước 4: Nút đĩa than bật/tắt nhạc nền nhẹ nhàng (mặc định TẮT) */}
-        <MusicToggle stage={stage} />
+        {/* Chỉ hiện & tự phát nhạc nền khi thiệp còn trong thời gian mở */}
+        {lockStatus === "open" && <MusicToggle stage={stage} />}
 
-        {/* Hành trình 3 màn tương tác mượt mà */}
-        <AnimatePresence mode="wait">
-          {stage === "pass" && (
-            <BirthdayPassStep
-              key={`pass-${sessionKey}`}
-              onUnlock={() => setStage("candle")}
-            />
-          )}
+        {/* Khi đã quá ngày 17/12 -> hiển thị thẻ niêm phong đã khóa */}
+        {lockStatus === "locked" && <ExpiredLockStep />}
 
-          {(stage === "candle" || stage === "celebrating") && (
-            <CandleBlowStep
-              key={`candle-${sessionKey}`}
-              onCandleBlownOut={() => setStage("celebrating")}
-              onComplete={() => setStage("bento")}
-            />
-          )}
+        {/* Hành trình 3 màn tương tác mượt mà khi còn hạn */}
+        {lockStatus === "open" && (
+          <AnimatePresence mode="wait">
+            {stage === "pass" && (
+              <BirthdayPassStep
+                key={`pass-${sessionKey}`}
+                onUnlock={() => setStage("candle")}
+              />
+            )}
 
-          {stage === "bento" && (
-            <BentoRevealStep
-              key={`bento-${sessionKey}`}
-              onReplay={handleReplay}
-            />
-          )}
-        </AnimatePresence>
+            {(stage === "candle" || stage === "celebrating") && (
+              <CandleBlowStep
+                key={`candle-${sessionKey}`}
+                onCandleBlownOut={() => setStage("celebrating")}
+                onComplete={() => setStage("bento")}
+              />
+            )}
+
+            {stage === "bento" && (
+              <BentoRevealStep
+                key={`bento-${sessionKey}`}
+                onReplay={handleReplay}
+              />
+            )}
+          </AnimatePresence>
+        )}
       </div>
     </MotionConfig>
   );

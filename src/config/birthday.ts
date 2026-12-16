@@ -228,4 +228,23 @@ export const birthdayConfig = {
       "Có một tấm thiệp sinh nhật nhỏ đang niêm phong dành riêng cho em. Chạm & giữ để mở quà nhé!",
     imageAlt: "",
   },
+
+  /**
+   * 8. TỰ ĐỘNG KHÓA THẺ SAU KHI QUA NGÀY SINH NHẬT
+   * --------------------------------------------------------------------------
+   * - enabled: true = tự khóa sau mốc expiresAt; false = luôn mở
+   * - expiresAt: Thời điểm bắt đầu khóa chuẩn ISO kèm múi giờ Việt Nam (+07:00).
+   *              "2026-12-18T00:00:00+07:00" = hết trọn vẹn 23:59:59 ngày 17/12 sẽ khóa.
+   */
+  accessLock: {
+    enabled: true,
+    expiresAt: "2026-12-18T00:00:00+07:00",
+    badge: "ĐÃ ĐÓNG NIÊM PHONG",
+    headline: "Tấm thiệp ngày 17/12 đã khép lại rồi",
+    subline:
+      "Món quà nhỏ này chỉ mở dành riêng cho trọn vẹn ngày sinh nhật 17/12 thôi — hẹn gặp em ở một bất ngờ khác nhé.",
+    validWindowLabel: "Hiệu lực mở thiệp",
+    validWindowValue: "Hết 23:59 · 17/12",
+    footerHint: "Cảm ơn em đã ghé qua chiếc thiệp nhỏ này.",
+  },
 } as const;

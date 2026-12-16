@@ -180,7 +180,7 @@ export function BentoGachaCard() {
                 <Sparkles className="h-5 w-5 text-[#D46A8E]" />
               </div>
               <p className="mt-3.5 font-serif text-[17px] font-medium text-[#3C2933]">
-                Một tấm phiếu quà bí mật đang đợi bạn mở
+                Một tấm phiếu quà bí mật đang đợi em mở
               </p>
               <p className="mt-1 text-[12.5px] text-[#8B737E]">
                 Chạm nút bên dưới để xem nhân phẩm tuổi mới hôm nay
