@@ -34,7 +34,7 @@ export const birthdayConfig = {
    */
   recipient: {
     name: "Nhật Quang",
-    nickname: "Người bạn mới thú vị",
+    nickname: "Ánh sáng",
     birthDate: "2005-12-17T08:30:00+07:00",
     passCode: "THẺ SINH NHẬT · SỐ 1712",
     edition: "PHIÊN BẢN ĐẶC BIỆT",
@@ -44,8 +44,8 @@ export const birthdayConfig = {
    * 2. THÔNG TIN NGƯỜI GỬI
    */
   sender: {
-    signature: "— Gửi từ một người bạn mới quen",
-    footerNote: "Được gói ghém cẩn thận cho riêng ngày hôm nay.",
+    signature: "- Thủ phạm của bất ngờ này: Dương ^^",
+    footerNote: "Một bất ngờ dành riêng cho ngày đặc biệt.",
   },
 
   /**
@@ -57,21 +57,21 @@ export const birthdayConfig = {
     heroEyebrow: "MỘT CHƯƠNG MỚI BẮT ĐẦU",
     heroPrefix: "Chúc mừng sinh nhật,",
     heroSubtitle:
-      "Chúc bạn một tuổi mới đủ rực rỡ để nhớ mãi, nhưng cũng đủ nhẹ nhàng để ngày nào cũng thấy bình yên.",
+      "Chúc em một tuổi mới đủ rực rỡ để nhớ mãi, nhưng cũng đủ nhẹ nhàng để ngày nào cũng thấy bình yên.",
     /** Các nhãn nhỏ chuyển động nhẹ ở thẻ Hero */
     floatingTags: [
-      "Tuổi mới rực rỡ",
-      "Ít bận rộn · Nhiều niềm vui",
-      "Cà phê luôn sẵn sàng",
-      "May mắn nhân đôi",
+      "Tuổi mới, vía mới",
+      "Mỗi ngày thêm rực rỡ",
+      "Chill nhiều, stress ít",
+      "Vũ trụ luôn ưu ái",
     ],
-    noteTitle: "Đôi dòng gửi bạn",
+    noteTitle: "Không phải AI viết đâu nhé ^_^",
     noteBadge: "THƯ TAY SỐ",
     /** Mỗi phần tử là 1 đoạn văn ngắn gọn, dễ đọc trên điện thoại */
     noteParagraphs: [
-      "Dù chúng mình mới quen nhau chưa lâu, nhưng rất vui vì đã có dịp trò chuyện với một người có năng lượng dễ chịu và thú vị như bạn.",
-      "Tuổi mới không chúc gì quá lớn lao đâu — chỉ chúc công việc luôn trôi chảy, những cuộc hẹn luôn vui, những món ăn bạn chọn luôn ngon và mỗi ngày trôi qua đều có ít nhất một lý do để mỉm cười.",
-      "Hôm nay cứ thoải mái tận hưởng đặc quyền của nhân vật chính nhé. Còn phần quà nhỏ ở ngay thẻ bên dưới — thử xem nhân phẩm tuổi mới thế nào nha!",
+      "Sau vài lần trắng đêm trắng hôm tám với nhau, anh thật sự rất vui vì có cơ hội được biết đến một người mang năng lượng dễ chịu và thú vị như em.",
+      "Tuổi mới không chúc gì quá lớn lao đâu – chỉ chúc việc học tập và công việc luôn trôi chảy, những cuộc hẹn luôn vui, những món ăn em chọn luôn ngon và mỗi ngày trôi qua đều có ít nhất một lý do để mỉm cười.",
+      "Hôm nay cứ thoải mái tận hưởng đặc quyền của nhân vật chính nhé. Còn phần quà nhỏ ở ngay thẻ bên dưới - thử xem nhân phẩm tuổi mới thế nào nha!",
     ],
   },
 
@@ -96,8 +96,8 @@ export const birthdayConfig = {
         tag: "QUẺ THƯỢNG THƯỢNG · #01",
         title: "1 ly cà phê / trà sữa bất kỳ giao tận nơi",
         description:
-          "Đủ món thêm, ít đường hay nhiều đá đều duyệt ngay lập tức — chỉ cần nhắn tên quán bạn thích.",
-        validity: "Hiệu lực: Bất cứ ngày nào bạn thèm",
+          "Đủ món thêm, ít đường hay nhiều đá đều duyệt ngay lập tức - chỉ cần nhắn tên quán em thích.",
+        validity: "Hiệu lực: Bất cứ ngày nào em thèm",
         accent: "rose",
       },
       {
@@ -105,7 +105,7 @@ export const birthdayConfig = {
         tag: "QUẺ HỢP VỊ · #02",
         title: "1 kèo ăn ngon tùy chọn quán",
         description:
-          "Bạn toàn quyền chọn món từ nướng, lẩu đến quán ăn vặt — người còn lại phụ trách phần đặt bàn và thanh toán.",
+          "Em toàn quyền chọn món từ nướng, lẩu đến quán ăn vặt - người còn lại phụ trách phần đặt bàn và thanh toán.",
         validity: "Hiệu lực: Một buổi tối rảnh rỗi",
         accent: "peach",
       },
@@ -114,7 +114,7 @@ export const birthdayConfig = {
         tag: "QUẺ THẢNH THƠI · #03",
         title: "1 vé đi dạo / xem phim không cần nghĩ lịch trình",
         description:
-          "Chỉ cần chọn ngày bạn rảnh, mọi thứ từ vé xem phim đến chỗ uống nước đều đã được sắp xếp gọn gàng.",
+          "Chỉ cần chọn ngày em rảnh, mọi thứ từ vé xem phim đến chỗ uống nước đều đã được sắp xếp gọn gàng.",
         validity: "Hiệu lực: Cuối tuần tùy chọn",
         accent: "lilac",
       },
@@ -123,7 +123,7 @@ export const birthdayConfig = {
         tag: "QUẺ ĐẶC BIỆT · #04",
         title: "Gói may mắn nhân đôi cả năm",
         description:
-          "Bao gồm 100% năng lượng tích cực cho cả 365 ngày tới + tặng kèm ngay 1 ly nước bất kỳ bạn thích.",
+          "Bao gồm 100% năng lượng tích cực cho cả 365 ngày tới + tặng kèm ngay 1 ly nước bất kỳ em thích.",
         validity: "Hiệu lực: Trọn vẹn tuổi mới",
         accent: "blush",
       },
@@ -133,7 +133,7 @@ export const birthdayConfig = {
         title: "1 phần bánh ngọt & cà phê chiều cuối tuần",
         description:
           "Một buổi chiều chậm rãi ở quán cà phê có ánh nắng đẹp, chuyện trò thoải mái gác lại mọi bộn bề.",
-        validity: "Hiệu lực: Khi nào bạn muốn xả hơi",
+        validity: "Hiệu lực: Khi nào em muốn xả hơi",
         accent: "rose",
       },
     ] as GachaPrize[],
@@ -172,8 +172,8 @@ export const birthdayConfig = {
     step1: {
       cardLabel: "THIỆP SINH NHẬT",
       sealStatus: "ĐANG NIÊM PHONG",
-      headline: "Có một tấm thiệp nhỏ dành riêng cho bạn",
-      subline: "Mở nhẹ nhàng thôi, bên trong không có gì bất ngờ quá đâu.",
+      headline: "Có món quà nhỏ, mong em sẽ thích",
+      subline: "Mở nhẹ nhàng từ từ thôi nhé.",
       holdButtonIdle: "Chạm & giữ để mở quà",
       holdButtonActive: "Đang mở niêm phong...",
       holdHint: "Giữ khoảng 1 giây",
@@ -182,18 +182,18 @@ export const birthdayConfig = {
       eyebrow: "ƯỚC MỘT ĐIỀU NHỎ NHÉ",
       headline: "Thổi tắt ngọn nến nào",
       subline:
-        "Chạm hoặc vuốt nhẹ qua ngọn lửa — hoặc bật thu âm để thổi nhé ^^.",
+        "Chạm hoặc vuốt nhẹ qua ngọn lửa - hoặc bật thu âm để thổi nhé ^^.",
       micButtonEnable: "Bật thu âm để thổi thật",
       micButtonListening: "Đang lắng nghe... hãy thổi nhẹ vào điện thoại",
       micNeedsHttps:
-        "Trình duyệt điện thoại cần đường dẫn bảo mật để bật thu âm — bạn chạm hoặc vuốt vào nến để thổi ngay nhé!",
+        "Trình duyệt điện thoại cần đường dẫn bảo mật để bật thu âm - em chạm hoặc vuốt vào nến để thổi ngay nhé!",
       micDenied:
-        "Chưa được cấp quyền thu âm — bạn cứ chạm hoặc vuốt nhẹ qua ngọn nến nhé!",
+        "Chưa được cấp quyền thu âm - em cứ chạm hoặc vuốt nhẹ qua ngọn nến nhé!",
       micUnsupported:
-        "Trình duyệt này chưa hỗ trợ thu âm — bạn chạm hoặc vuốt vào nến nhé!",
+        "Trình duyệt này chưa hỗ trợ thu âm - em chạm hoặc vuốt vào nến nhé!",
       tapHint: "Chạm hoặc vuốt để thổi nến",
       wishSentTitle: "Điều ước đã được gửi đi",
-      wishSentSub: "Đang mở món quà dành cho bạn...",
+      wishSentSub: "Đang mở quà nè...",
     },
     step3: {
       ageCardTitle: "Thời gian hiện diện trên Trái Đất",
@@ -225,7 +225,7 @@ export const birthdayConfig = {
     customImage: "/share-cover.jpg",
     title: "",
     description:
-      "Có một tấm thiệp sinh nhật nhỏ đang niêm phong dành riêng cho bạn. Chạm & giữ để mở quà nhé!",
+      "Có một tấm thiệp sinh nhật nhỏ đang niêm phong dành riêng cho em. Chạm & giữ để mở quà nhé!",
     imageAlt: "",
   },
 } as const;
