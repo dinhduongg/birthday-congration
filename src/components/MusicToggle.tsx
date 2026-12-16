@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
 import { birthdayConfig } from "@/config/birthday";
@@ -9,37 +9,34 @@ import type { ExperienceStage } from "./AmbientBackground";
 
 interface MusicToggleProps {
   stage: ExperienceStage;
-  autoPlay?: boolean;
 }
 
-export function MusicToggle({ stage, autoPlay = true }: MusicToggleProps) {
-  const [isPlaying, setIsPlaying] = useState(false);
+export function MusicToggle({ stage }: MusicToggleProps) {
+  // Mặc định BẬT ngay khi vừa mở web
+  const [isEnabled, setIsEnabled] = useState(true);
   const playerRef = useRef<LofiMusicBox | null>(null);
-  const userMutedRef = useRef(false);
-  const isPlayingRef = useRef(false);
+  const enabledRef = useRef(true);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const isDark = stage === "candle";
 
-  const tryStartMusic = useCallback(async () => {
-    if (userMutedRef.current || isPlayingRef.current) return false;
-    if (!playerRef.current) {
-      playerRef.current = new LofiMusicBox();
-    }
-    const started = await playerRef.current.start();
-    if (started && !userMutedRef.current) {
-      isPlayingRef.current = true;
-      setIsPlaying(true);
-      return true;
-    }
-    return false;
-  }, []);
-
   useEffect(() => {
-    if (!autoPlay) return;
-    let active = true;
+    const player = new LofiMusicBox();
+    playerRef.current = player;
 
-    const handleFirstInteraction = (e: Event) => {
-      if (!active || userMutedRef.current || isPlayingRef.current) return;
+    const removeUnlockListeners = () => {
+      window.removeEventListener("pointerdown", handleUnlockGesture, true);
+      window.removeEventListener("touchstart", handleUnlockGesture, true);
+      window.removeEventListener("mousedown", handleUnlockGesture, true);
+      window.removeEventListener("keydown", handleUnlockGesture, true);
+      window.removeEventListener("click", handleUnlockGesture, true);
+    };
+
+    const handleUnlockGesture = (e: Event) => {
+      if (!enabledRef.current) {
+        removeUnlockListeners();
+        return;
+      }
+      // Nếu người dùng bấm đúng nút tắt nhạc -> để handleToggle xử lý
       if (
         buttonRef.current &&
         e.target instanceof Node &&
@@ -47,71 +44,65 @@ export function MusicToggle({ stage, autoPlay = true }: MusicToggleProps) {
       ) {
         return;
       }
-      void tryStartMusic().then((started) => {
-        if (started) {
+
+      // Gọi startSync ĐỒNG BỘ ngay trong sự kiện chạm đầu tiên để iOS Safari / Chrome mở khóa âm thanh tức thì
+      player.startSync();
+      window.setTimeout(() => {
+        if (player.isRunning()) {
           removeUnlockListeners();
         }
-      });
+      }, 150);
     };
 
-    const removeUnlockListeners = () => {
-      window.removeEventListener("pointerdown", handleFirstInteraction, true);
-      window.removeEventListener("touchstart", handleFirstInteraction, true);
-      window.removeEventListener("keydown", handleFirstInteraction, true);
-      window.removeEventListener("click", handleFirstInteraction, true);
-    };
+    // Đăng ký sẵn listener NGAY LẬP TỨC (không chờ await resume)
+    window.addEventListener("pointerdown", handleUnlockGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("touchstart", handleUnlockGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("mousedown", handleUnlockGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", handleUnlockGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("click", handleUnlockGesture, {
+      capture: true,
+      passive: true,
+    });
 
-    void tryStartMusic().then((started) => {
-      if (!active || started || userMutedRef.current) return;
-      window.addEventListener("pointerdown", handleFirstInteraction, {
-        capture: true,
-        passive: true,
-      });
-      window.addEventListener("touchstart", handleFirstInteraction, {
-        capture: true,
-        passive: true,
-      });
-      window.addEventListener("keydown", handleFirstInteraction, {
-        capture: true,
-        passive: true,
-      });
-      window.addEventListener("click", handleFirstInteraction, {
-        capture: true,
-        passive: true,
-      });
+    // Thử phát nhạc ngay lập tức khi vừa vào trang
+    void player.start().then((started) => {
+      if (started) {
+        removeUnlockListeners();
+      }
     });
 
     return () => {
-      active = false;
       removeUnlockListeners();
-    };
-  }, [autoPlay, tryStartMusic]);
-
-  useEffect(() => {
-    return () => {
-      playerRef.current?.dispose();
+      player.dispose();
       playerRef.current = null;
-      isPlayingRef.current = false;
     };
   }, []);
 
-  const handleToggle = async () => {
+  const handleToggle = () => {
     if (!playerRef.current) {
       playerRef.current = new LofiMusicBox();
     }
 
-    if (isPlaying) {
-      userMutedRef.current = true;
+    if (isEnabled) {
+      enabledRef.current = false;
       playerRef.current.stop();
-      isPlayingRef.current = false;
-      setIsPlaying(false);
+      setIsEnabled(false);
     } else {
-      userMutedRef.current = false;
-      const started = await playerRef.current.start();
-      if (started) {
-        isPlayingRef.current = true;
-        setIsPlaying(true);
-      }
+      enabledRef.current = true;
+      setIsEnabled(true);
+      playerRef.current.startSync();
     }
   };
 
@@ -120,32 +111,32 @@ export function MusicToggle({ stage, autoPlay = true }: MusicToggleProps) {
       ref={buttonRef}
       type="button"
       onClick={handleToggle}
-      aria-pressed={isPlaying}
+      aria-pressed={isEnabled}
       aria-label={
-        isPlaying
+        isEnabled
           ? birthdayConfig.copy.music.ariaDisable
           : birthdayConfig.copy.music.ariaEnable
       }
       title={
-        isPlaying
+        isEnabled
           ? birthdayConfig.copy.music.ariaDisable
           : birthdayConfig.copy.music.ariaEnable
       }
       whileTap={{ scale: 0.94 }}
       className={`fixed top-4 right-4 sm:top-6 sm:right-6 z-50 flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D46A8E]/70 ${
         isDark
-          ? isPlaying
+          ? isEnabled
             ? "glass-dark text-[#FDF2F6] ring-1 ring-[#F4ACC5]/35 hover:border-[#FAD6E4]/40"
             : "glass-dark text-[#E6CED7] hover:border-[#FAD6E4]/35 hover:text-white"
-          : isPlaying
+          : isEnabled
             ? "glass-card text-[#2B1D24] ring-1 ring-[#D46A8E]/30 hover:bg-white/90"
             : "glass-card text-[#6E5963] hover:bg-white/90 hover:text-[#2B1D24]"
       }`}
     >
-      {/* Đĩa than mini xoay mượt khi đang phát */}
+      {/* Đĩa than mini xoay mượt khi đang bật */}
       <span
         className={`relative flex h-8 w-8 items-center justify-center rounded-full shadow-inner ${
-          isPlaying ? "animate-vinyl-spin" : "opacity-80"
+          isEnabled ? "animate-vinyl-spin" : "opacity-80"
         }`}
         style={{
           background:
@@ -164,7 +155,7 @@ export function MusicToggle({ stage, autoPlay = true }: MusicToggleProps) {
 
       {/* Biểu tượng loa bật/tắt + nhãn trạng thái rõ ràng */}
       <span className="flex items-center gap-1.5">
-        {isPlaying ? (
+        {isEnabled ? (
           <Volume2
             className={`h-3.5 w-3.5 ${
               isDark ? "text-[#F5B0C8]" : "text-[#D46A8E]"
@@ -179,12 +170,12 @@ export function MusicToggle({ stage, autoPlay = true }: MusicToggleProps) {
         )}
 
         <span className="text-xs font-medium tracking-wide">
-          {isPlaying
+          {isEnabled
             ? birthdayConfig.copy.music.onLabel
             : birthdayConfig.copy.music.offLabel}
         </span>
 
-        {isPlaying && (
+        {isEnabled && (
           <span aria-hidden="true" className="ml-0.5 flex h-3 items-end gap-0.5">
             <span
               className={`h-full w-0.5 origin-bottom rounded-full animate-eq-1 ${

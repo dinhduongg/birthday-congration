@@ -235,24 +235,8 @@ export class LofiMusicBox {
     this.timerId = window.setTimeout(this.schedule, 80);
   };
 
-  public async start(): Promise<boolean> {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain) return false;
-
-    if (ctx.state === "suspended") {
-      try {
-        await ctx.resume();
-      } catch {
-        return false;
-      }
-    }
-
-    // Trình duyệt di động có thể vẫn giữ trạng thái suspended nếu chưa có chạm tay
-    if (ctx.state !== "running") {
-      return false;
-    }
-
-    if (this.isPlaying) return true;
+  private beginPlayback(ctx: AudioContext): void {
+    if (!this.masterGain || this.isPlaying) return;
 
     this.isPlaying = true;
     this.stepIndex = 0;
@@ -266,7 +250,60 @@ export class LofiMusicBox {
     this.masterGain.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 0.35);
 
     this.schedule();
+  }
+
+  /**
+   * Khởi phát đồng bộ (an toàn với chính sách autoplay của iOS Safari / Chrome).
+   * Trả về true nếu AudioContext đã thực sự ở trạng thái "running".
+   */
+  public startSync(): boolean {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return false;
+
+    if (ctx.state === "running") {
+      this.beginPlayback(ctx);
+      return true;
+    }
+
+    // Kích hoạt resume đồng bộ trong call-stack sự kiện chạm tay (không await để tránh bị treo)
+    ctx
+      .resume()
+      .then(() => {
+        if (this.ctx === ctx && ctx.state === "running" && !this.isPlaying) {
+          this.beginPlayback(ctx);
+        }
+      })
+      .catch(() => {});
+
+    return false;
+  }
+
+  public async start(): Promise<boolean> {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return false;
+
+    if (ctx.state === "running") {
+      this.beginPlayback(ctx);
+      return true;
+    }
+
+    // Tránh bị treo vô hạn trên Chrome/Safari khi gọi ngoài sự kiện chạm tay
+    const resumePromise = ctx.resume().catch(() => {});
+    const timeoutPromise = new Promise<void>((resolve) =>
+      window.setTimeout(resolve, 180)
+    );
+    await Promise.race([resumePromise, timeoutPromise]);
+
+    if ((ctx.state as AudioContextState) !== "running") {
+      return false;
+    }
+
+    this.beginPlayback(ctx);
     return true;
+  }
+
+  public isRunning(): boolean {
+    return this.isPlaying && this.ctx?.state === "running";
   }
 
   public stop(): void {
