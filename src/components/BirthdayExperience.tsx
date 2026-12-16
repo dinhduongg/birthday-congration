@@ -60,8 +60,10 @@ export function BirthdayExperience() {
         {/* Nền chuyển sắc mịn thích ứng theo từng chặng cảm xúc */}
         <AmbientBackground stage={activeStage} />
 
-        {/* Chỉ hiện & tự phát nhạc nền khi thiệp còn trong thời gian mở */}
-        {lockStatus === "open" && <MusicToggle stage={stage} />}
+        {/* Nút bật/tắt nhạc nền luôn hiển thị ở góc trên phải (tự phát khi còn hạn, tắt mặc định khi đã khóa) */}
+        {lockStatus !== "checking" && (
+          <MusicToggle stage={activeStage} autoPlay={lockStatus === "open"} />
+        )}
 
         {/* Khi đã quá ngày 17/12 -> hiển thị thẻ niêm phong đã khóa */}
         {lockStatus === "locked" && <ExpiredLockStep />}

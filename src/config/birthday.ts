@@ -201,7 +201,7 @@ export const birthdayConfig = {
       replayButton: "Xem lại từ đầu",
     },
     music: {
-      offLabel: "Nhạc nhẹ",
+      offLabel: "Bật nhạc",
       onLabel: "Đang phát",
       ariaEnable: "Bật nhạc nền chúc mừng sinh nhật",
       ariaDisable: "Tắt nhạc nền chúc mừng sinh nhật",

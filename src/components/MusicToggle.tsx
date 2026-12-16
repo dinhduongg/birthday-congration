@@ -2,16 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { Volume2, VolumeX } from "lucide-react";
 import { birthdayConfig } from "@/config/birthday";
 import { LofiMusicBox } from "@/lib/musicBox";
 import type { ExperienceStage } from "./AmbientBackground";
 
 interface MusicToggleProps {
   stage: ExperienceStage;
+  autoPlay?: boolean;
 }
 
-export function MusicToggle({ stage }: MusicToggleProps) {
-  // Mặc định BẬT nhạc ngay khi vào trang (tự kích hoạt ở lần chạm đầu tiên nếu trình duyệt chặn autoplay)
+export function MusicToggle({ stage, autoPlay = true }: MusicToggleProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const playerRef = useRef<LofiMusicBox | null>(null);
   const userMutedRef = useRef(false);
@@ -34,11 +35,11 @@ export function MusicToggle({ stage }: MusicToggleProps) {
   }, []);
 
   useEffect(() => {
+    if (!autoPlay) return;
     let active = true;
 
     const handleFirstInteraction = (e: Event) => {
       if (!active || userMutedRef.current || isPlayingRef.current) return;
-      // Nếu người dùng bấm trực tiếp vào chính nút nhạc thì để handleToggle xử lý
       if (
         buttonRef.current &&
         e.target instanceof Node &&
@@ -60,11 +61,8 @@ export function MusicToggle({ stage }: MusicToggleProps) {
       window.removeEventListener("click", handleFirstInteraction, true);
     };
 
-    // Thử phát ngay lập tức khi vừa vào trang
     void tryStartMusic().then((started) => {
       if (!active || started || userMutedRef.current) return;
-      // Nếu trình duyệt (nhất là iOS/Android) chặn autoplay trước khi chạm,
-      // tự động mở nhạc ngay ở lần chạm đầu tiên bất kỳ trên màn hình
       window.addEventListener("pointerdown", handleFirstInteraction, {
         capture: true,
         passive: true,
@@ -86,11 +84,16 @@ export function MusicToggle({ stage }: MusicToggleProps) {
     return () => {
       active = false;
       removeUnlockListeners();
+    };
+  }, [autoPlay, tryStartMusic]);
+
+  useEffect(() => {
+    return () => {
       playerRef.current?.dispose();
       playerRef.current = null;
       isPlayingRef.current = false;
     };
-  }, [tryStartMusic]);
+  }, []);
 
   const handleToggle = async () => {
     if (!playerRef.current) {
@@ -123,26 +126,33 @@ export function MusicToggle({ stage }: MusicToggleProps) {
           ? birthdayConfig.copy.music.ariaDisable
           : birthdayConfig.copy.music.ariaEnable
       }
+      title={
+        isPlaying
+          ? birthdayConfig.copy.music.ariaDisable
+          : birthdayConfig.copy.music.ariaEnable
+      }
       whileTap={{ scale: 0.94 }}
-      className={`fixed top-4 right-4 sm:top-6 sm:right-6 z-50 flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-3.5 transition-all duration-500 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D46A8E]/70 ${
+      className={`fixed top-4 right-4 sm:top-6 sm:right-6 z-50 flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D46A8E]/70 ${
         isDark
-          ? "glass-dark text-[#FDF2F6] hover:border-[#FAD6E4]/35"
-          : "glass-card text-[#2B1D24] hover:bg-white/88"
+          ? isPlaying
+            ? "glass-dark text-[#FDF2F6] ring-1 ring-[#F4ACC5]/35 hover:border-[#FAD6E4]/40"
+            : "glass-dark text-[#E6CED7] hover:border-[#FAD6E4]/35 hover:text-white"
+          : isPlaying
+            ? "glass-card text-[#2B1D24] ring-1 ring-[#D46A8E]/30 hover:bg-white/90"
+            : "glass-card text-[#6E5963] hover:bg-white/90 hover:text-[#2B1D24]"
       }`}
     >
       {/* Đĩa than mini xoay mượt khi đang phát */}
       <span
         className={`relative flex h-8 w-8 items-center justify-center rounded-full shadow-inner ${
-          isPlaying ? "animate-vinyl-spin" : ""
+          isPlaying ? "animate-vinyl-spin" : "opacity-80"
         }`}
         style={{
           background:
             "radial-gradient(circle at center, #E993B2 0%, #E993B2 24%, #251B20 26%, #33252C 44%, #1E151A 64%, #31232A 82%, #1A1216 100%)",
         }}
       >
-        {/* Tâm đĩa than */}
         <span className="h-1.5 w-1.5 rounded-full bg-[#FDF7F9]" />
-        {/* Ánh bóng nhẹ trên mặt đĩa */}
         <span
           className="pointer-events-none absolute inset-0 rounded-full"
           style={{
@@ -152,31 +162,47 @@ export function MusicToggle({ stage }: MusicToggleProps) {
         />
       </span>
 
-      {/* Nhãn trạng thái & sóng âm tối giản */}
-      <span className="flex items-center gap-2">
+      {/* Biểu tượng loa bật/tắt + nhãn trạng thái rõ ràng */}
+      <span className="flex items-center gap-1.5">
+        {isPlaying ? (
+          <Volume2
+            className={`h-3.5 w-3.5 ${
+              isDark ? "text-[#F5B0C8]" : "text-[#D46A8E]"
+            }`}
+          />
+        ) : (
+          <VolumeX
+            className={`h-3.5 w-3.5 ${
+              isDark ? "text-[#C6AAB6]" : "text-[#9A818D]"
+            }`}
+          />
+        )}
+
         <span className="text-xs font-medium tracking-wide">
           {isPlaying
             ? birthdayConfig.copy.music.onLabel
             : birthdayConfig.copy.music.offLabel}
         </span>
 
-        <span aria-hidden="true" className="flex h-3 items-end gap-0.5">
-          <span
-            className={`w-0.5 rounded-full transition-colors ${
-              isDark ? "bg-[#F4ACC5]" : "bg-[#D46A8E]"
-            } ${isPlaying ? "h-full animate-eq-1 origin-bottom" : "h-1 opacity-45"}`}
-          />
-          <span
-            className={`w-0.5 rounded-full transition-colors ${
-              isDark ? "bg-[#F4ACC5]" : "bg-[#D46A8E]"
-            } ${isPlaying ? "h-full animate-eq-2 origin-bottom" : "h-1.5 opacity-45"}`}
-          />
-          <span
-            className={`w-0.5 rounded-full transition-colors ${
-              isDark ? "bg-[#F4ACC5]" : "bg-[#D46A8E]"
-            } ${isPlaying ? "h-full animate-eq-3 origin-bottom" : "h-0.75 opacity-45"}`}
-          />
-        </span>
+        {isPlaying && (
+          <span aria-hidden="true" className="ml-0.5 flex h-3 items-end gap-0.5">
+            <span
+              className={`h-full w-0.5 origin-bottom rounded-full animate-eq-1 ${
+                isDark ? "bg-[#F4ACC5]" : "bg-[#D46A8E]"
+              }`}
+            />
+            <span
+              className={`h-full w-0.5 origin-bottom rounded-full animate-eq-2 ${
+                isDark ? "bg-[#F4ACC5]" : "bg-[#D46A8E]"
+              }`}
+            />
+            <span
+              className={`h-full w-0.5 origin-bottom rounded-full animate-eq-3 ${
+                isDark ? "bg-[#F4ACC5]" : "bg-[#D46A8E]"
+              }`}
+            />
+          </span>
+        )}
       </span>
     </motion.button>
   );
