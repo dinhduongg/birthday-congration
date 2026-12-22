@@ -64,34 +64,34 @@ export function BirthdayExperience() {
         <MusicToggle stage={activeStage} />
 
         {/* Khi đã quá ngày 17/12 -> hiển thị thẻ niêm phong đã khóa */}
-        {lockStatus === "locked" && <ExpiredLockStep />}
+        {/* {lockStatus === "locked" && <ExpiredLockStep />} */}
 
         {/* Hành trình 3 màn tương tác mượt mà khi còn hạn */}
-        {lockStatus === "open" && (
-          <AnimatePresence mode="wait">
-            {stage === "pass" && (
-              <BirthdayPassStep
-                key={`pass-${sessionKey}`}
-                onUnlock={() => setStage("candle")}
-              />
-            )}
+        {/* {lockStatus === "open" && ( */}
+        <AnimatePresence mode="wait">
+          {stage === "pass" && (
+            <BirthdayPassStep
+              key={`pass-${sessionKey}`}
+              onUnlock={() => setStage("candle")}
+            />
+          )}
 
-            {(stage === "candle" || stage === "celebrating") && (
-              <CandleBlowStep
-                key={`candle-${sessionKey}`}
-                onCandleBlownOut={() => setStage("celebrating")}
-                onComplete={() => setStage("bento")}
-              />
-            )}
+          {(stage === "candle" || stage === "celebrating") && (
+            <CandleBlowStep
+              key={`candle-${sessionKey}`}
+              onCandleBlownOut={() => setStage("celebrating")}
+              onComplete={() => setStage("bento")}
+            />
+          )}
 
-            {stage === "bento" && (
-              <BentoRevealStep
-                key={`bento-${sessionKey}`}
-                onReplay={handleReplay}
-              />
-            )}
-          </AnimatePresence>
-        )}
+          {stage === "bento" && (
+            <BentoRevealStep
+              key={`bento-${sessionKey}`}
+              onReplay={handleReplay}
+            />
+          )}
+        </AnimatePresence>
+        {/* )} */}
       </div>
     </MotionConfig>
   );
