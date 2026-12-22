@@ -21,11 +21,18 @@ function checkIsExpired(): boolean {
 }
 
 export function BirthdayExperience() {
-  const [lockStatus, setLockStatus] = useState<LockStatus>("checking");
+  const [lockStatus, setLockStatus] = useState<LockStatus>(() =>
+    birthdayConfig.accessLock.enabled ? "checking" : "open"
+  );
   const [stage, setStage] = useState<ExperienceStage>("pass");
   const [sessionKey, setSessionKey] = useState(0);
 
   useEffect(() => {
+    if (!birthdayConfig.accessLock.enabled) {
+      setLockStatus("open");
+      return;
+    }
+
     const evaluateLock = () => {
       const params = new URLSearchParams(window.location.search);
       const previewLocked = params.get("preview") === "locked";
@@ -39,7 +46,7 @@ export function BirthdayExperience() {
 
     evaluateLock();
 
-    // Kiểm tra định kỳ mỗi 15 giây để tự khóa ngay khi bước sang 00:00 ngày 18/12
+    // Kiểm tra định kỳ mỗi 15 giây để tự khóa ngay khi vượt qua mốc expiresAt
     const intervalId = window.setInterval(evaluateLock, 15000);
     return () => window.clearInterval(intervalId);
   }, []);
@@ -64,34 +71,34 @@ export function BirthdayExperience() {
         <MusicToggle stage={activeStage} />
 
         {/* Khi đã quá ngày 17/12 -> hiển thị thẻ niêm phong đã khóa */}
-        {/* {lockStatus === "locked" && <ExpiredLockStep />} */}
+        {lockStatus === "locked" && <ExpiredLockStep />}
 
         {/* Hành trình 3 màn tương tác mượt mà khi còn hạn */}
-        {/* {lockStatus === "open" && ( */}
-        <AnimatePresence mode="wait">
-          {stage === "pass" && (
-            <BirthdayPassStep
-              key={`pass-${sessionKey}`}
-              onUnlock={() => setStage("candle")}
-            />
-          )}
+        {lockStatus === "open" && (
+          <AnimatePresence mode="wait">
+            {stage === "pass" && (
+              <BirthdayPassStep
+                key={`pass-${sessionKey}`}
+                onUnlock={() => setStage("candle")}
+              />
+            )}
 
-          {(stage === "candle" || stage === "celebrating") && (
-            <CandleBlowStep
-              key={`candle-${sessionKey}`}
-              onCandleBlownOut={() => setStage("celebrating")}
-              onComplete={() => setStage("bento")}
-            />
-          )}
+            {(stage === "candle" || stage === "celebrating") && (
+              <CandleBlowStep
+                key={`candle-${sessionKey}`}
+                onCandleBlownOut={() => setStage("celebrating")}
+                onComplete={() => setStage("bento")}
+              />
+            )}
 
-          {stage === "bento" && (
-            <BentoRevealStep
-              key={`bento-${sessionKey}`}
-              onReplay={handleReplay}
-            />
-          )}
-        </AnimatePresence>
-        {/* )} */}
+            {stage === "bento" && (
+              <BentoRevealStep
+                key={`bento-${sessionKey}`}
+                onReplay={handleReplay}
+              />
+            )}
+          </AnimatePresence>
+        )}
       </div>
     </MotionConfig>
   );

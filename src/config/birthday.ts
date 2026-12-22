@@ -237,7 +237,7 @@ export const birthdayConfig = {
    *              "2026-12-18T00:00:00+07:00" = hết trọn vẹn 23:59:59 ngày 17/12 sẽ khóa.
    */
   accessLock: {
-    enabled: true,
+    enabled: false,
     expiresAt: "2026-12-18T00:00:00+07:00",
     badge: "ĐÃ ĐÓNG NIÊM PHONG",
     headline: "Tấm thiệp ngày 17/12 đã khép lại rồi",
